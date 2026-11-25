@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import EnquiryBand from '../components/site/EnquiryBand.astro';
+import Icon from '../components/site/Icon.astro';
+import { stationary, ranges } from '../data/site';
+import { liveCollections } from '../lib/catalog';
+const others = liveCollections.filter((c) => ranges[c.handle]?.blurb);
+---
+
+<Base title="Site Stationary Packages – HAZPREV Safety" description={stationary.body[0]}>
+  <PageHero tag="Coming Soon" title={stationary.title} crumbs={[{ label: stationary.title }]} />
+  <section class="section on-paper">
+    <div class="wrap ss">
+      <p class="h-2 ss__lead" data-reveal>{stationary.body[0]}</p>
+      <div class="ss__side">
+        <p class="lede muted" data-reveal>{stationary.body[1]}</p>
+        <a class="btn btn--dark" href="/contact?package=site-stationary" data-reveal>{stationary.cta} <span class="btn__ico"><Icon name="arrow" /></span></a>
+      </div>
+    </div>
+  </section>
+  <section class="section--s on-white">
+    <div class="wrap">
+      <ul class="ss__ranges" data-reveal-group>
+        {
+          others.map((c) => (
+            <li data-reveal>
+              <a href={`/collections/${c.handle}`}>
+                <span class="ss__ico"><Icon name={c.handle} size={24} /></span>
+                <span class="h-3">{c.navTitle}</span>
+                <span class="muted">{ranges[c.handle].blurb}</span>
+                <span class="link-arrow">{c.navTitle} <Icon name="arrow" /></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <EnquiryBand />
+</Base>
+
+<style>
+  .ss {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 110px);
+    align-items: end;
+  }
+  .ss__lead {
+    line-height: 1.1;
+    max-width: 30ch;
+  }
+  .ss__side {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .ss__ranges {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .ss__ranges a {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    justify-items: start;
+    height: 100%;
+    padding: 22px;
+    background: var(--c-paper);
+    border-radius: var(--r-1);
+    font-size: 0.9375rem;
+  }
+  .ss__ico {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: var(--c-ink);
+    color: var(--c-orange);
+    border-radius: var(--r-1);
+    margin-bottom: 20px;
+  }
+  .ss__ranges .link-arrow {
+    margin-top: 8px;
+    font-size: 0.875rem;
+  }
+  @media (max-width: 1000px) {
+    .ss,
+    .ss__ranges {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

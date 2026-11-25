@@ -1,0 +1,212 @@
+---
+import Icon from '../site/Icon.astro';
+import { type Product, priceLabel, isQuoteOnly, img, srcset, shortTitle, collectionOf, specChips } from '../../lib/catalog';
+interface Props {
+  product: Product;
+  eager?: boolean;
+  sizes?: string;
+}
+const { product: p, eager = false, sizes = '(min-width: 1200px) 23vw, (min-width: 760px) 31vw, 46vw' } = Astro.props;
+const first = p.images[0];
+const range = collectionOf(p);
+const single = p.variants.length === 1 && !isQuoteOnly(p) && p.variants[0].available;
+const chips = specChips(p);
+---
+
+<article class="pc" data-product data-title={p.title.toLowerCase()} data-price={p.priceMin} data-buy>
+  <a class="pc__media" href={`/products/${p.handle}`} tabindex="-1" aria-hidden="true">
+    {
+      first ? (
+        <img
+          src={img(first.src, 480)}
+          srcset={srcset(first.src, [240, 360, 480, 720], first.w)}
+          sizes={sizes}
+          width={first.w}
+          height={first.h}
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      ) : (
+        <span class="pc__ph">
+          <Icon name={range?.handle || 'kit-rental'} size={44} />
+          <span class="label">Photo to follow</span>
+        </span>
+      )
+    }
+    {chips.length > 0 && <span class="pc__chips">{chips.map((c) => <span class="chip">{c}</span>)}</span>}
+  </a>
+  <div class="pc__body">
+    {range && <p class="label pc__range">{range.navTitle}</p>}
+    <h3 class="pc__title"><a href={`/products/${p.handle}`} title={p.title}>{shortTitle(p.title)}</a></h3>
+    <div class="pc__foot">
+      <p class="pc__price">{priceLabel(p)}</p>
+      {
+        single ? (
+          <button
+            class="pc__add"
+            type="button"
+            data-add
+            data-id={p.variants[0].id}
+            data-price={p.variants[0].price}
+            data-vtitle=""
+            data-handle={p.handle}
+            data-title={p.title}
+            data-image={first?.src || ''}
+            aria-label={`Add ${p.title} to cart`}
+          >
+            <Icon name="plus" size={18} />
+          </button>
+        ) : (
+          <a class="pc__add" href={`/products/${p.handle}`} aria-label={`View ${p.title}`}>
+            <Icon name="arrow" size={18} />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .pc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+    color: var(--c-text);
+    min-width: 0;
+    transition:
+      border-color var(--d-1) ease,
+      transform var(--d-2) var(--ease-out);
+  }
+  .pc:hover {
+    border-color: var(--c-ink);
+  }
+  .pc__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    background: var(--c-white);
+    overflow: hidden;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .pc__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 9%;
+    transition: transform var(--d-3) var(--ease-out);
+  }
+  .pc:hover .pc__media img {
+    transform: scale(1.05);
+  }
+  .pc__ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    background:
+      linear-gradient(var(--c-paper), var(--c-paper)) padding-box,
+      repeating-linear-gradient(-45deg, transparent 0 14px, rgba(16, 19, 21, 0.035) 14px 15px);
+    background-blend-mode: multiply;
+    color: var(--c-text-3);
+  }
+  .pc__chips {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .pc__chips .chip {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 0.625rem;
+    background: var(--c-white);
+    border-color: var(--c-line-strong);
+  }
+  .pc__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+    padding: 14px 14px 12px;
+  }
+  .pc__range {
+    color: var(--c-text-3);
+    font-size: 0.625rem;
+  }
+  .pc__title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+  .pc__title a {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pc__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pc__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .pc__price {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .pc__add {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    background: var(--c-ink);
+    color: var(--c-orange);
+    border-radius: var(--r-1);
+    flex: none;
+    transition:
+      background-color var(--d-1) ease,
+      color var(--d-1) ease;
+  }
+  .pc__add:hover {
+    background: var(--c-orange);
+    color: var(--c-ink);
+  }
+  @media (max-width: 520px) {
+    .pc__body {
+      padding: 11px 10px 10px;
+    }
+    .pc__title {
+      font-size: 0.875rem;
+    }
+    .pc__price {
+      font-size: 0.8125rem;
+    }
+    .pc__add {
+      width: 34px;
+      height: 34px;
+    }
+    .pc__chips {
+      display: none;
+    }
+  }
+</style>

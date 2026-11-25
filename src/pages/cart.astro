@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import Icon from '../components/site/Icon.astro';
+import { company, shipping } from '../data/site';
+---
+
+<Base title="Your Shopping Cart – HAZPREV Safety" noindex>
+  <PageHero tag="Cart" title="Your cart" crumbs={[{ label: 'Cart' }]} size="s" />
+  <section class="section--s on-paper">
+    <div class="wrap cp">
+      <div class="cp__lines">
+        <ul data-cart-lines></ul>
+        <div class="cp__empty" data-cart-empty>
+          <p class="h-3">Your cart is empty</p>
+          <a class="btn btn--dark" href="/collections">Shop our range <span class="btn__ico"><Icon name="arrow" /></span></a>
+        </div>
+      </div>
+      <aside class="cp__sum" data-cart-foot hidden>
+        <div class="cp__row"><span class="label">Subtotal</span><strong class="cp__total" data-cart-subtotal>£0.00</strong></div>
+        <p class="muted">Shipping is calculated at checkout.</p>
+        <a class="btn btn--full" data-cart-checkout href="/cart" rel="noopener">Check out <span class="btn__ico"><Icon name="arrow" /></span></a>
+        <ul class="cp__notes">
+          <li><Icon name="check" size={16} />{shipping.points[0]}</li>
+          <li><Icon name="phone" size={16} /><a href={company.phoneHref}>{company.phoneDisplay}</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cp {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: clamp(24px, 5vw, 80px);
+    align-items: start;
+    min-height: 40vh;
+  }
+  .cp__lines ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .cp__lines ul:empty {
+    display: none;
+  }
+  .cp__empty {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+  .cp__sum {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-top: 4px solid var(--c-orange);
+    border-radius: var(--r-1);
+  }
+  .cp__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .cp__total {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 112;
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+  }
+  .cp__notes {
+    display: grid;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--c-text-2);
+  }
+  .cp__notes li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .cp__notes :global(svg) {
+    margin-top: 3px;
+    color: var(--c-orange-deep);
+  }
+  @media (max-width: 900px) {
+    .cp {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cp__sum {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,371 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import EnquiryBand from '../../components/site/EnquiryBand.astro';
+import Icon from '../../components/site/Icon.astro';
+import { articles } from '../../data/articles';
+import { collections } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return articles.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+const other = articles.find((x) => x.slug !== a.slug);
+const ranges = a.range.map((h) => collections.find((c) => c.handle === h)).filter(Boolean);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.heading,
+  datePublished: a.date,
+  author: { '@type': 'Organization', name: 'HAZPREV Safety' },
+  image: new URL(a.cover.src, Astro.site).href,
+};
+---
+
+<Base title={`${a.seoTitle} – HAZPREV Safety`} description={a.description} image={a.cover.src} schema={schema}>
+  <PageHero
+    tag={a.client ? `Case study — ${a.client}` : 'Case study'}
+    title={a.heading}
+    image={a.cover.src}
+    imageAlt={a.cover.alt}
+    crumbs={[{ label: 'Projects and Case Studies', href: '/projects' }, { label: a.seoTitle }]}
+    size="s"
+    meta={a.dateLabel}
+  />
+
+  <article class="section on-paper ar">
+    <div class="wrap ar__grid">
+      <aside class="ar__aside">
+        <p class="label ar__lab">Published</p>
+        <p class="ar__val">{a.dateLabel}</p>
+        {a.client && <><p class="label ar__lab">Client</p><p class="ar__val">{a.client}</p></>}
+        <p class="label ar__lab">Ranges</p>
+        <ul class="ar__ranges">
+          {ranges.map((r) => <li><a href={`/collections/${r!.handle}`}><Icon name={r!.handle} size={18} />{r!.navTitle}</a></li>)}
+        </ul>
+      </aside>
+
+      <div class="ar__body">
+        {
+          a.blocks.map((b) => {
+            if (b.t === 'p') return <p>{b.text}</p>;
+            if (b.t === 'h2') return <h2 class="h-2">{b.text}</h2>;
+            if (b.t === 'h3') return <h3 class="h-4">{b.text}</h3>;
+            if (b.t === 'ul') return <ul class="ar__ul">{b.items.map((i) => <li>{i}</li>)}</ul>;
+            if (b.t === 'ol')
+              return (
+                <ol class="ar__ol">
+                  {b.items.map((i, n) => (
+                    <li>
+                      <span class="label">{String(n + 1).padStart(2, '0')}</span>
+                      <div>
+                        <h3 class="h-4">{i.title}</h3>
+                        <ul class="ar__ul">{i.points.map((p) => <li>{p}</li>)}</ul>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              );
+            if (b.t === 'example')
+              return (
+                <blockquote class="ar__ex">
+                  <span class="label">Example</span>
+                  <p>{b.text}</p>
+                </blockquote>
+              );
+            if (b.t === 'callout')
+              return (
+                <aside class="ar__call">
+                  <div>
+                    <h3 class="h-3">{b.title}</h3>
+                    <p>{b.text}</p>
+                  </div>
+                  <a class="btn" href={b.href}>{b.cta} <span class="btn__ico"><Icon name="arrow" /></span></a>
+                </aside>
+              );
+            if (b.t === 'kit')
+              return (
+                <div class="ar__kit">
+                  <p class="label">{b.title}</p>
+                  <ul>{b.items.map((i) => <li><Icon name="check" size={18} />{i}</li>)}</ul>
+                </div>
+              );
+            if (b.t === 'figure')
+              return (
+                <figure class="ar__fig">
+                  <div class="frame ticks"><img src={b.src} alt={b.alt} width={b.w} height={b.h} loading="lazy" decoding="async" /></div>
+                  <figcaption>
+                    <span class="h-4">{b.title}</span>
+                    <span>{b.text}</span>
+                  </figcaption>
+                </figure>
+              );
+          })
+        }
+      </div>
+    </div>
+  </article>
+
+  {
+    other && (
+      <section class="section--s on-dark">
+        <div class="wrap">
+          <a class="ar__next" href={`/projects/${other.slug}`}>
+            <span class="tag">Next case study</span>
+            <span class="h-1 ar__next-t">{other.listTitle}</span>
+            <span class="ar__next-go"><Icon name="arrow" size={26} /></span>
+          </a>
+        </div>
+      </section>
+    )
+  }
+  <EnquiryBand />
+</Base>
+
+<style>
+  .ar__grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 760px);
+    gap: clamp(28px, 7vw, 130px);
+    align-items: start;
+  }
+  .ar__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 28px);
+    border-top: 2px solid var(--c-ink);
+    padding-top: 4px;
+  }
+  .ar__lab {
+    color: var(--c-text-3);
+    margin-top: 16px;
+  }
+  .ar__val {
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .ar__ranges {
+    display: grid;
+    gap: 2px;
+    margin-top: 6px;
+  }
+  .ar__ranges a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--c-line);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .ar__ranges :global(svg) {
+    color: var(--c-orange-deep);
+  }
+  .ar__ranges a:hover {
+    color: var(--c-orange-deep);
+  }
+  .ar__body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  .ar__body > * + * {
+    margin-top: 1.25em;
+  }
+  .ar__body > p:first-child {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-variation-settings: 'wdth' 104;
+    font-size: var(--fs-statement);
+    line-height: 1.24;
+    letter-spacing: -0.018em;
+  }
+  .ar__body > .h-2 {
+    margin-top: 2.2em;
+    padding-top: 1.1em;
+    border-top: 1px solid var(--c-line-strong);
+    font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem);
+  }
+  .ar__body > .h-4 {
+    margin-top: 1.8em;
+  }
+  .ar__ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 0;
+    display: grid;
+    gap: 0;
+  }
+  .ar__ul li {
+    position: relative;
+    padding: 9px 0 9px 22px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .ar__ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.05em;
+    width: 8px;
+    height: 8px;
+    background: var(--c-orange);
+  }
+  .ar__ol {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-top: 2px solid var(--c-ink);
+  }
+  .ar__ol > li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding: 20px 0 14px;
+    border-bottom: 1px solid var(--c-line-strong);
+  }
+  .ar__ol > li > .label {
+    color: var(--c-orange-deep);
+    padding-top: 5px;
+  }
+  .ar__ol .ar__ul {
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+  .ar__ol .ar__ul li:last-child {
+    border-bottom: 0;
+  }
+  .ar__ex {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 20px 22px;
+    background: var(--c-white);
+    border-left: 4px solid var(--c-orange);
+    border-radius: var(--r-1);
+  }
+  .ar__ex .label {
+    display: block;
+    color: var(--c-orange-deep);
+    margin-bottom: 8px;
+  }
+  .ar__call {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding: clamp(20px, 3vw, 32px);
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    border-radius: var(--r-1);
+    margin-block: 2em;
+  }
+  .ar__call > div {
+    flex: 1 1 320px;
+    display: grid;
+    gap: 10px;
+  }
+  .ar__call p {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--c-on-dark-2);
+  }
+  .ar__kit {
+    padding: 22px;
+    background: var(--c-orange);
+    border-radius: var(--r-1);
+  }
+  .ar__kit ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+  }
+  .ar__kit li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px solid rgba(11, 13, 14, 0.25);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 108;
+    letter-spacing: -0.012em;
+  }
+  .ar__fig {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: end;
+    margin: 2em 0 0;
+  }
+  .ar__fig .frame {
+    background: var(--c-white);
+  }
+  .ar__fig img {
+    width: 100%;
+    height: auto;
+  }
+  .ar__fig figcaption {
+    display: grid;
+    gap: 8px;
+    padding-bottom: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--c-text-2);
+  }
+  .ar__fig figcaption .h-4 {
+    color: var(--c-text);
+  }
+  .ar__next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 18px 32px;
+  }
+  .ar__next .tag {
+    grid-column: 1 / -1;
+  }
+  .ar__next-t {
+    max-width: 22ch;
+    transition: color var(--d-2) ease;
+  }
+  .ar__next-go {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+    transition:
+      background-color var(--d-2) ease,
+      color var(--d-2) ease,
+      border-color var(--d-2) ease;
+  }
+  .ar__next:hover .ar__next-t {
+    color: var(--c-orange);
+  }
+  .ar__next:hover .ar__next-go {
+    background: var(--c-orange);
+    border-color: var(--c-orange);
+    color: var(--c-ink);
+  }
+  @media (max-width: 900px) {
+    .ar__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ar__aside {
+      position: static;
+    }
+    .ar__fig,
+    .ar__kit ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ar__fig .frame {
+      max-width: 320px;
+    }
+    .ar__next-go {
+      width: 48px;
+      height: 48px;
+    }
+  }
+</style>

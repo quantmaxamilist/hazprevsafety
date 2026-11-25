@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/site/Icon.astro';
+import { company } from '../data/site';
+---
+
+<Base title="404 Not Found – HAZPREV Safety" noindex>
+  <section class="nf on-dark">
+    <div class="stripe" aria-hidden="true"></div>
+    <div class="wrap nf__in">
+      <p class="numeral nf__n" aria-hidden="true">404</p>
+      <h1 class="h-1">Page not found</h1>
+      <p class="lede muted">That page has moved or no longer exists. The range, the kit builder and the team are all still here.</p>
+      <div class="nf__cta">
+        <a class="btn" href="/collections">Shop our range <span class="btn__ico"><Icon name="arrow" /></span></a>
+        <a class="btn btn--ghost" href="/kit-builder">HAZPREV Kit Builder <span class="btn__ico"><Icon name="arrow" /></span></a>
+        <a class="btn btn--ghost" href={company.phoneHref}>{company.phoneDisplay} <span class="btn__ico"><Icon name="phone" /></span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-top: calc(var(--header-h) + var(--util-h));
+    min-height: 88vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .nf__in {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+    align-content: center;
+    flex: 1;
+    padding-block: var(--section-s);
+  }
+  .nf__n {
+    color: var(--c-orange);
+    font-size: clamp(6rem, 22vw, 20rem);
+  }
+  .nf__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+  }
+</style>

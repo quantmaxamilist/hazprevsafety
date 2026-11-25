@@ -1,0 +1,75 @@
+---
+// The loud brand-orange enquiry moment that closes inner pages.
+import Icon from './Icon.astro';
+import { company, kitBuilder } from '../../data/site';
+interface Props {
+  heading?: string;
+}
+const { heading = 'Contact Us Directly' } = Astro.props;
+---
+
+<section class="eb on-orange">
+  <div class="wrap eb__in">
+    <div>
+      <p class="tag eb__tag" data-reveal>{heading}</p>
+      <a class="eb__tel" href={company.phoneHref} data-reveal>{company.phoneDisplay}</a>
+      <a class="eb__mail" href={company.emailHref} data-reveal>{company.email}</a>
+      <p class="label eb__hours" data-reveal>{company.hoursLabel}: {company.hours}</p>
+    </div>
+    <div class="eb__cta" data-reveal>
+      <a class="btn btn--dark" href="/contact">Contact Us <span class="btn__ico"><Icon name="arrow" /></span></a>
+      <a class="btn btn--ghost" href="/kit-builder">{kitBuilder.step2.next} <span class="btn__ico"><Icon name="arrow" /></span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .eb {
+    padding-block: var(--section-s);
+  }
+  .eb__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px 48px;
+  }
+  .eb__tag::before {
+    background: var(--c-ink);
+  }
+  .eb__tel {
+    display: block;
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 112;
+    font-size: var(--fs-display-2);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .eb__mail {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 106;
+    font-size: var(--fs-statement);
+    letter-spacing: -0.02em;
+    border-bottom: 2px solid currentColor;
+    overflow-wrap: anywhere;
+  }
+  .eb__hours {
+    margin-top: 20px;
+  }
+  .eb__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  @media (max-width: 560px) {
+    .eb__cta,
+    .eb__cta .btn {
+      width: 100%;
+    }
+  }
+</style>

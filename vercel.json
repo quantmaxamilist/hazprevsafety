@@ -1,0 +1,86 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/pages/contact",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/pages/contact_us",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/pages/about-us",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/pages/servicing",
+      "destination": "/hire-and-service",
+      "permanent": true
+    },
+    {
+      "source": "/pages/test",
+      "destination": "/hire-and-service",
+      "permanent": true
+    },
+    {
+      "source": "/pages/shipping-and-returns",
+      "destination": "/shipping-and-returns",
+      "permanent": true
+    },
+    {
+      "source": "/pages/safety-products",
+      "destination": "/collections",
+      "permanent": true
+    },
+    {
+      "source": "/pages/projects-and-case-studies",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/pages/site-stationary-packages",
+      "destination": "/site-stationary-packages",
+      "permanent": true
+    },
+    {
+      "source": "/pages/hazprev-kit-builder",
+      "destination": "/kit-builder",
+      "permanent": true
+    },
+    {
+      "source": "/pages/request-for-quote",
+      "destination": "/kit-builder",
+      "permanent": true
+    },
+    {
+      "source": "/pages/quotes-history",
+      "destination": "/kit-builder",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/news",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/projects-and-case-studies",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/projects-and-case-studies/providing-first-aid-and-emergency-equipment-for-construction-renewable-sites",
+      "destination": "/projects/providing-first-aid-and-emergency-equipment-for-construction-renewable-sites",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/projects-and-case-studies/spill-containment-equipment-for-construction-and-energy-sites",
+      "destination": "/projects/spill-containment-equipment-for-construction-and-energy-sites",
+      "permanent": true
+    }
+  ]
+}

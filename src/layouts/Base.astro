@@ -1,0 +1,81 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource/league-spartan/700.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/site/Header.astro';
+import Footer from '../components/site/Footer.astro';
+import Overlays from '../components/site/Overlays.astro';
+import { company } from '../data/site';
+
+interface Props {
+  /** Exact <title> — the old site's own page titles are carried over unchanged. */
+  title: string;
+  description?: string;
+  image?: string;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  /** `solid` gives the header its dark fill from the start (pages without a dark hero). */
+  header?: 'over' | 'solid';
+  bodyClass?: string;
+}
+const { title, description, image = '/media/hero-poster.jpg', schema, noindex = false, header = 'over', bodyClass = '' } = Astro.props;
+const site = Astro.site ?? new URL('https://www.hazprevsafety.com');
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/', site).href;
+const ogImage = new URL(image, site).href;
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: company.name,
+  url: site.href,
+  logo: new URL('/logo.svg', site).href,
+  email: company.email,
+  telephone: '+447432285189',
+  address: { '@type': 'PostalAddress', addressLocality: 'Dundee', addressCountry: 'GB' },
+};
+const schemas = [org, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#0b0d0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    {schemas.map((s) => <script is:inline type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    <slot name="head" />
+  </head>
+  <body class:list={[bodyClass, header === 'solid' && 'hd-solid']}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <Overlays />
+    <div class="cursor" data-cursor aria-hidden="true"><span class="cursor__ring"></span><span class="cursor__dot"></span></div>
+    <div class="pt is-covering" data-pt aria-hidden="true"></div>
+    <script>
+      import '../scripts/core.js';
+      import '../scripts/shop.js';
+    </script>
+  </body>
+</html>

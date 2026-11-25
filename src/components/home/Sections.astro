@@ -1,0 +1,795 @@
+---
+// Home page sections between the hero and the footer (the 3D stage is its own component, slotted in).
+import Icon from '../site/Icon.astro';
+import ProductCard from '../shop/ProductCard.astro';
+import { home, about, hire, rentalList, kitBuilder, projects, company, stationary } from '../../data/site';
+import { articles } from '../../data/articles';
+import kb from '../../data/generated/kit-builder.json';
+import { products, liveCollections, productsIn, rangeBlurb, rangeLabel, img, gbp } from '../../lib/catalog';
+
+const stats = [
+  { n: about.years, plain: true, label: 'years in the industry as project and site managers' },
+  { n: String(products.length), count: products.length, label: 'products in the range' },
+  { n: String(liveCollections.length), count: liveCollections.length, label: 'ranges of safety equipment' },
+  { n: '2', count: 2, unit: 'hrs', label: 'to your bespoke compliance quote' },
+];
+const rangeCards = liveCollections.map((c) => {
+  const list = productsIn(c);
+  const label = rangeLabel(c.handle);
+  return { ...c, blurb: rangeBlurb(c.handle), label: label.toLowerCase() !== c.navTitle.toLowerCase() ? label : '', pics: list.filter((p) => p.images.length).slice(0, 3) };
+});
+// two products with photos from each of the four largest ranges
+const featured = [...liveCollections]
+  .sort((a, b) => b.products.length - a.products.length)
+  .slice(0, 4)
+  .flatMap((c) => productsIn(c).filter((p) => p.images.length && p.images[0].w >= 500 && p.priceMax > 0).slice(0, 2));
+const sectorIcons = ['sector-construction', 'sector-energy', 'sector-facilities', 'sector-datacentres', 'sector-haulage'];
+const steps = [kitBuilder.step1.title, kitBuilder.step2.title, kitBuilder.step3.title, kitBuilder.step4.title];
+const industryPics = ['/media/ind-renewables.jpg', '/media/ind-construction.jpg', '/media/ind-marine.jpg', '/media/ind-oil-gas.jpg', '/media/ind-rail.jpg'];
+const rentalRows = [...rentalList.ppe.slice(0, 2), rentalList.equipment[3], rentalList.equipment[1]];
+---
+
+<!-- about -->
+<section class="section on-paper ab">
+  <div class="wrap ab__in">
+    <div>
+      <p class="tag" data-reveal>{about.heading}</p>
+      <p class="h-2 ab__statement" data-reveal>{about.body[0]}</p>
+    </div>
+    <div class="ab__side">
+      <p class="lede muted" data-reveal>{about.body[1]}</p>
+      <a class="link-arrow" href="/about" data-reveal>{about.title} <Icon name="arrow" /></a>
+    </div>
+  </div>
+  <div class="wrap">
+    <dl class="stats" data-reveal-group>
+      {
+        stats.map((s) => (
+          <div class="stat" data-reveal>
+            <dt class="numeral">
+              {s.plain ? s.n : <span data-count={s.count}>{s.n}</span>}
+              {s.unit && <span class="stat__u">{s.unit}</span>}
+            </dt>
+            <dd>{s.label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<!-- ranges -->
+<section class="section on-white rg">
+  <div class="wrap">
+    <header class="sh">
+      <div>
+        <p class="tag" data-reveal>Safety Products</p>
+        <h2 class="h-1" data-reveal>{home.shopCta}</h2>
+      </div>
+      <a class="btn btn--dark" href="/collections/all" data-reveal>All {products.length} products <span class="btn__ico"><Icon name="arrow" /></span></a>
+    </header>
+    <ul class="rg__grid" data-reveal-group>
+      {
+        rangeCards.map((c, i) => (
+          <li data-reveal>
+            <a class="rc" href={`/collections/${c.handle}`}>
+              <span class="rc__top">
+                <span class="rc__ico"><Icon name={c.handle} size={24} /></span>
+                <span class="label rc__n">{String(i + 1).padStart(2, '0')} / {c.products.length} products</span>
+              </span>
+              <span class="h-3 rc__t">{c.navTitle}</span>
+              {c.label && <span class="label rc__lab">{c.label}</span>}
+              {c.blurb && <span class="rc__b">{c.blurb}</span>}
+              <span class="rc__pics">
+                {c.pics.map((p) => <img src={img(p.images[0].src, 240)} alt="" width="240" height="240" loading="lazy" decoding="async" />)}
+              </span>
+              <span class="rc__go">{home.shopCta} <Icon name="arrow" size={16} /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<slot name="stage" />
+
+<!-- kit builder -->
+<section class="section on-orange kt">
+  <div class="wrap kt__in">
+    <div class="kt__copy">
+      <p class="tag kt__tag" data-reveal>{kitBuilder.title}</p>
+      <h2 class="h-1" data-reveal>{kitBuilder.step1.sub}</h2>
+      <p class="lede kt__lede" data-reveal>{kitBuilder.step5.sub}</p>
+      <a class="btn btn--dark" href="/kit-builder" data-reveal>{kitBuilder.step2.next} <span class="btn__ico"><Icon name="arrow" /></span></a>
+    </div>
+    <div class="kt__panel" data-reveal>
+      <p class="label kt__lab">{kitBuilder.step1.title}</p>
+      <ul class="kt__sectors">
+        {
+          kb.sectors.map((s, i) => (
+            <li>
+              <a href={`/kit-builder?sector=${encodeURIComponent(s)}`}>
+                <Icon name={sectorIcons[i]} size={22} /><span>{s}</span><Icon name="arrow" size={16} class="kt__arr" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ol class="kt__steps">
+        {steps.map((s, i) => <li><span class="label">{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
+      </ol>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="kt__promises">
+      {kitBuilder.promises.map((p) => <li data-reveal><Icon name="check" size={18} />{p}</li>)}
+    </ul>
+  </div>
+</section>
+
+<!-- hire and service -->
+<section class="section on-paper hs">
+  <div class="wrap hs__in">
+    <div class="hs__media frame ticks" data-reveal>
+      <video class="graded" muted loop playsinline preload="none" poster="/media/offshore-harness.jpg" data-inview>
+        <source src="/media/loop-offshore.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="hs__copy">
+      <p class="tag" data-reveal>Hire and Service</p>
+      <h2 class="h-1" data-reveal>{hire.heading}</h2>
+      <p class="lede muted" data-reveal>{hire.body[0]}</p>
+
+      <div class="hs__cols">
+        <div data-reveal>
+          <p class="label hs__lab">{hire.pdfLabel} — {rentalList.columns[2]}</p>
+          <table class="hs__table">
+            <tbody>
+              {
+                rentalRows.map((r) => (
+                  <tr>
+                    <th scope="row">{r[0]}</th>
+                    <td>{r[1]} min.</td>
+                    <td>{gbp(r[2]).replace('.00', '')}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div data-reveal>
+          <p class="label hs__lab">{hire.servicingHeading}</p>
+          <ul class="hs__list">
+            {hire.inspections.map((s) => <li><Icon name="check" size={17} />{s}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="hs__cta" data-reveal>
+        <a class="btn btn--dark" href="/hire-and-service">Hire and Service <span class="btn__ico"><Icon name="arrow" /></span></a>
+        <a class="link-arrow" href={hire.pdfHref} target="_blank" rel="noopener">{hire.pdfLabel} (PDF) <Icon name="download" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- featured products -->
+<section class="section on-white fp">
+  <div class="wrap">
+    <header class="sh">
+      <div>
+        <p class="tag" data-reveal>{home.rangeCta}</p>
+        <h2 class="h-1" data-reveal>{home.heading}</h2>
+      </div>
+      <a class="link-arrow" href="/collections/all" data-reveal>{home.shopCta} <Icon name="arrow" /></a>
+    </header>
+    <div class="fp__grid" data-reveal-group>
+      {featured.map((p) => <div data-reveal><ProductCard product={p} sizes="(min-width: 1100px) 23vw, 46vw" /></div>)}
+    </div>
+  </div>
+</section>
+
+<!-- industries -->
+<section class="section on-dark ind" data-industries>
+  <div class="wrap ind__in">
+    <div class="ind__copy">
+      <p class="tag" data-reveal>{home.industriesHeading}</p>
+      <ul class="ind__list">
+        {
+          home.industries.map((name, i) => (
+            <li class="ind__row" data-ind={i} data-reveal>
+              <span class="label">{String(i + 1).padStart(2, '0')}</span>
+              <span class="ind__name">{name}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="muted ind__note" data-reveal>{about.location}</p>
+      <a class="btn" href="/contact" data-reveal>{about.cta} <span class="btn__ico"><Icon name="arrow" /></span></a>
+    </div>
+    <div class="ind__media frame ticks" aria-hidden="true" data-reveal>
+      {industryPics.map((src, i) => <img class:list={['graded', i === 0 && 'is-on']} src={src} alt="" width="1920" height="1080" loading="lazy" decoding="async" data-ind-img={i} />)}
+    </div>
+  </div>
+</section>
+
+<!-- case studies -->
+<section class="section on-paper cs">
+  <div class="wrap">
+    <header class="sh">
+      <div>
+        <p class="tag" data-reveal>{projects.title}</p>
+        <p class="h-3 cs__intro" data-reveal>{projects.body[0]}</p>
+      </div>
+      <a class="link-arrow" href="/projects" data-reveal>{projects.title} <Icon name="arrow" /></a>
+    </header>
+    <div class="cs__grid" data-reveal-group>
+      {
+        articles.map((a) => (
+          <a class="cc" href={`/projects/${a.slug}`} data-reveal>
+            <span class="cc__media frame"><img class="graded" src={a.cover.src} alt={a.cover.alt} width="1920" height="1080" loading="lazy" decoding="async" /></span>
+            <span class="label cc__date">{a.dateLabel}{a.client && ` — ${a.client}`}</span>
+            <span class="h-3 cc__t">{a.listTitle}</span>
+            <span class="cc__x muted">{a.excerpt}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- site stationary packages -->
+<section class="section--s on-white st">
+  <div class="wrap st__in">
+    <div>
+      <p class="tag" data-reveal>Coming Soon</p>
+      <h2 class="h-2 st__h" data-reveal>{stationary.title}</h2>
+    </div>
+    <div class="st__body">
+      <p class="muted" data-reveal>{stationary.body[0]}</p>
+      <a class="link-arrow" href="/site-stationary-packages" data-reveal>{stationary.title} <Icon name="arrow" /></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Industries: rows never resize; hovering (or scrolling past on touch) crossfades one fixed image.
+  const box = document.querySelector('[data-industries]');
+  if (box) {
+    const rows = [...box.querySelectorAll<HTMLElement>('[data-ind]')];
+    const imgs = [...box.querySelectorAll<HTMLElement>('[data-ind-img]')];
+    const set = (i: string) => {
+      rows.forEach((r) => r.classList.toggle('is-on', r.dataset.ind === i));
+      imgs.forEach((im) => im.classList.toggle('is-on', im.dataset.indImg === i));
+    };
+    set('0');
+    if (matchMedia('(hover: hover)').matches) rows.forEach((r) => r.addEventListener('pointerenter', () => set(r.dataset.ind!)));
+    else {
+      const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && set((e.target as HTMLElement).dataset.ind!)), { rootMargin: '-48% 0px -48% 0px' });
+      rows.forEach((r) => io.observe(r));
+    }
+  }
+</script>
+
+<style>
+  .sh {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 40px;
+    flex-wrap: wrap;
+    margin-bottom: clamp(28px, 3.5vw, 56px);
+  }
+  .sh .tag {
+    margin-bottom: 18px;
+  }
+  .sh .h-1 {
+    max-width: 18ch;
+  }
+
+  /* about */
+  .ab__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 110px);
+    align-items: end;
+  }
+  .ab__statement {
+    margin-top: 22px;
+    line-height: 1.08;
+    max-width: 26ch;
+  }
+  .ab__side {
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: clamp(44px, 6vw, 96px) 0 0;
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .stat {
+    padding: 26px 22px 0 0;
+  }
+  .stat + .stat {
+    padding-left: 22px;
+    border-left: 1px solid var(--c-line);
+  }
+  .stat dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.12em;
+  }
+  .stat__u {
+    font-size: 0.34em;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'wdth' 100;
+  }
+  .stat dd {
+    margin-top: 14px;
+    max-width: 22ch;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--c-text-2);
+  }
+
+  /* ranges */
+  .rg__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .rg__grid li {
+    display: flex;
+  }
+  .rc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    padding: 22px 22px 20px;
+    background: var(--c-paper);
+    border: 1px solid transparent;
+    border-radius: var(--r-1);
+    transition:
+      background-color var(--d-2) ease,
+      color var(--d-2) ease,
+      border-color var(--d-2) ease;
+  }
+  .rc__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: clamp(28px, 4vw, 60px);
+  }
+  .rc__ico {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: var(--c-ink);
+    color: var(--c-orange);
+    border-radius: var(--r-1);
+    transition:
+      background-color var(--d-2) ease,
+      color var(--d-2) ease;
+  }
+  .rc__n {
+    color: var(--c-text-3);
+    transition: color var(--d-2) ease;
+  }
+  .rc__t {
+    display: block;
+    max-width: 14ch;
+  }
+  .rc__lab {
+    display: block;
+    margin-top: 10px;
+    color: var(--c-orange-deep);
+  }
+  .rc:hover .rc__lab {
+    color: var(--c-orange);
+  }
+  .rc__b {
+    display: block;
+    margin-top: 12px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--c-text-2);
+    max-width: 38ch;
+    transition: color var(--d-2) ease;
+  }
+  .rc__pics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 26px;
+  }
+  .rc__pics img {
+    aspect-ratio: 1;
+    width: 100%;
+    object-fit: contain;
+    padding: 10%;
+    background: var(--c-white);
+    border-radius: var(--r-1);
+  }
+  .rc__go {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--c-line);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: border-color var(--d-2) ease;
+  }
+  .rc:hover {
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+  }
+  .rc:hover .rc__ico {
+    background: var(--c-orange);
+    color: var(--c-ink);
+  }
+  .rc:hover .rc__b,
+  .rc:hover .rc__n {
+    color: var(--c-on-dark-2);
+  }
+  .rc:hover .rc__go {
+    border-color: var(--c-line-dark);
+    color: var(--c-orange);
+  }
+
+  /* kit builder */
+  .kt__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 110px);
+    align-items: start;
+  }
+  .kt__tag::before {
+    background: var(--c-ink);
+  }
+  .kt__copy {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .kt__copy .h-1 {
+    max-width: 15ch;
+  }
+  .kt__lede {
+    max-width: 40ch;
+    color: rgba(11, 13, 14, 0.78);
+  }
+  .kt__panel {
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    border-radius: var(--r-1);
+    padding: 22px 22px 18px;
+  }
+  .kt__lab {
+    color: var(--c-orange);
+    margin-bottom: 8px;
+  }
+  .kt__sectors a {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 108;
+    font-size: 1.0625rem;
+    letter-spacing: -0.012em;
+    transition:
+      color var(--d-1) ease,
+      padding var(--d-2) var(--ease-out);
+  }
+  .kt__sectors a :global(svg:first-child) {
+    color: var(--c-orange);
+  }
+  .kt__sectors a:hover {
+    color: var(--c-orange);
+    padding-left: 8px;
+  }
+  .kt__steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    list-style: none;
+    padding: 16px 0 0;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--c-on-dark-2);
+  }
+  .kt__steps li {
+    display: grid;
+    gap: 5px;
+    padding-top: 9px;
+    border-top: 2px solid var(--c-ink-4);
+  }
+  .kt__steps li:first-child {
+    border-color: var(--c-orange);
+  }
+  .kt__steps .label {
+    color: var(--c-on-dark-3);
+  }
+  .kt__promises {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 40px;
+    margin-top: clamp(36px, 5vw, 72px);
+    padding-top: 22px;
+    border-top: 1px solid rgba(11, 13, 14, 0.3);
+    font-weight: 500;
+  }
+  .kt__promises li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .kt__promises :global(svg) {
+    margin-top: 3px;
+  }
+
+  /* hire */
+  .hs__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(28px, 5.5vw, 100px);
+    align-items: center;
+  }
+  .hs__media {
+    aspect-ratio: 4 / 5;
+  }
+  .hs__copy {
+    display: grid;
+    gap: 22px;
+  }
+  .hs__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 30px;
+    margin-top: 10px;
+  }
+  .hs__lab {
+    color: var(--c-text-3);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--c-line-strong);
+  }
+  .hs__table th,
+  .hs__table td {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--c-line);
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 500;
+    vertical-align: baseline;
+  }
+  .hs__table td {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--c-text-2);
+    text-align: right;
+    white-space: nowrap;
+    padding-left: 10px;
+  }
+  .hs__table td:last-child {
+    color: var(--c-text);
+    font-size: 0.875rem;
+  }
+  .hs__list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--c-line);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .hs__list :global(svg) {
+    color: var(--c-orange-deep);
+    margin-top: 2px;
+  }
+  .hs__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 8px;
+  }
+
+  /* featured */
+  .fp__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .fp__grid > div {
+    display: flex;
+  }
+  .fp__grid > div > :global(*) {
+    flex: 1;
+  }
+
+  /* industries */
+  .ind__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(28px, 5vw, 96px);
+    align-items: stretch;
+  }
+  .ind__copy {
+    display: grid;
+    gap: 26px;
+    justify-items: start;
+    align-content: start;
+  }
+  .ind__list {
+    width: 100%;
+    border-top: 1px solid var(--c-line-dark);
+  }
+  .ind__row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: baseline;
+    padding: clamp(12px, 1.5vw, 20px) 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    color: var(--c-on-dark-3);
+    cursor: default;
+    transition: color var(--d-2) ease;
+  }
+  .ind__name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 112;
+    font-size: var(--fs-display-3);
+    line-height: 1;
+    letter-spacing: -0.028em;
+  }
+  .ind__row.is-on {
+    color: var(--c-on-dark);
+  }
+  .ind__row.is-on .label {
+    color: var(--c-orange);
+  }
+  .ind__note {
+    max-width: 58ch;
+    font-size: 0.9375rem;
+  }
+  .ind__media {
+    min-height: 420px;
+  }
+  .ind__media img {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .ind__media img.is-on {
+    opacity: 1;
+  }
+
+  /* case studies */
+  .cs__intro {
+    max-width: 34ch;
+    font-weight: 600;
+  }
+  .cs__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.5vw, 40px);
+  }
+  .cc {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .cc__media {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 6px;
+  }
+  .cc__media img {
+    transition: transform 0.9s var(--ease-out);
+  }
+  .cc:hover .cc__media img {
+    transform: scale(1.04);
+  }
+  .cc__date {
+    color: var(--c-text-3);
+  }
+  .cc__t {
+    max-width: 26ch;
+  }
+  .cc__x {
+    max-width: 60ch;
+    font-size: 0.9375rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* stationary */
+  .st__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 5vw, 96px);
+    align-items: end;
+  }
+  .st__h {
+    margin-top: 18px;
+  }
+  .st__body {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+
+  @media (max-width: 1100px) {
+    .rg__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fp__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kt__in,
+    .hs__in,
+    .ind__in,
+    .ab__in,
+    .st__in {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hs__media {
+      aspect-ratio: 16 / 10;
+    }
+    .ind__media {
+      min-height: 0;
+      aspect-ratio: 16 / 10;
+      order: -1;
+    }
+  }
+  @media (max-width: 760px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stat {
+      padding: 20px 14px 20px 0;
+    }
+    .stat:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .stat:nth-child(n + 3) {
+      border-top: 1px solid var(--c-line);
+    }
+    .stat + .stat {
+      padding-left: 14px;
+    }
+    .rg__grid,
+    .cs__grid,
+    .hs__cols,
+    .kt__promises {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rc__top {
+      margin-bottom: 24px;
+    }
+    .kt__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fp__grid {
+      gap: 8px;
+    }
+  }
+</style>

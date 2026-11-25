@@ -1,0 +1,366 @@
+---
+// The signature moment. Two versions share this shell:
+//   turbine — the Vestas case study as a 3D model (site compound + turbine, three kit locations).
+//             This is the one the client chose; it is what the home page uses.
+//   kit     — one piece of equipment per range, laid out; the list links to the ranges.
+//             Not placed on any page at the moment (<Stage variant="kit" /> to use it).
+// Either way it builds itself once, then stays readable. The list beside it is fixed in the
+// layout and only fades in at the end.
+import Icon from '../site/Icon.astro';
+import { turbineStory } from '../../data/articles';
+import { home } from '../../data/site';
+import { liveCollections, rangeBlurb } from '../../lib/catalog';
+interface Props {
+  variant?: 'turbine' | 'kit';
+}
+const { variant = 'turbine' } = Astro.props;
+const kit = variant === 'kit';
+const pins = kit ? liveCollections.map((c) => c.handle) : turbineStory.zones.map((z) => z.id);
+---
+
+<section class:list={['stage', 'on-dark', kit && 'stage--kit']} data-stage={variant}>
+  <div class="wrap">
+    <header class="stage__head">
+      <p class="tag" data-reveal>{kit ? 'Safety Products' : `Projects and Case Studies — ${turbineStory.client}`}</p>
+      <h2 class="h-2 stage__h" data-reveal>{kit ? home.sub : turbineStory.headline}</h2>
+    </header>
+
+    <div class="stage__grid">
+      <div class="stage__view ticks" data-stage-view>
+        <img
+          class="stage__poster"
+          src={kit ? '/media/stage-kit-poster.jpg' : '/media/stage-turbine-poster.jpg'}
+          alt={kit ? 'Six pieces of safety equipment laid out in a grid, one for each HAZPREV range' : 'A wind turbine and its site compound, marked with the three places HAZPREV supplied safety equipment'}
+          width="1554"
+          height="1244"
+          loading="lazy"
+          decoding="async"
+        />
+        <canvas class="stage__canvas" data-stage-canvas aria-hidden="true"></canvas>
+        <div class="stage__pins" aria-hidden="true">
+          {pins.map((id) => <span class="pin" data-stage-pin={id}><i></i></span>)}
+        </div>
+        <button class="stage__replay" type="button" data-stage-replay hidden><Icon name="replay" size={16} />Replay</button>
+        <p class="label stage__cap">{kit ? `${liveCollections.length} ranges of safety equipment` : 'UK onshore construction sites — site compound and turbine'}</p>
+      </div>
+
+      <div class="stage__side">
+        {
+          kit ? (
+            <ol class="stage__list" data-stage-list>
+              {liveCollections.map((c, i) => (
+                <li class="zone zone--link" data-zone={c.handle}>
+                  <span class="label zone__n">{String(i + 1).padStart(2, '0')}</span>
+                  <a href={`/collections/${c.handle}`}>
+                    <span class="h-4 zone__t">{c.navTitle}</span>
+                    <span class="zone__note">{c.products.length} products</span>
+                    {rangeBlurb(c.handle) && <span class="zone__items">{rangeBlurb(c.handle)}</span>}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ol class="stage__list" data-stage-list>
+              {turbineStory.zones.map((z, i) => (
+                <li class="zone" data-zone={z.id} tabindex="0">
+                  <span class="label zone__n">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3 class="h-4 zone__t">{z.title}</h3>
+                    <p class="zone__note">{z.note}</p>
+                    <p class="zone__items">{z.items.join(' · ')}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        <a class="btn btn--ghost stage__cta" href={kit ? '/collections' : turbineStory.href}>{kit ? home.shopCta : 'Read the case study'} <span class="btn__ico"><Icon name="arrow" /></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-stage]');
+  if (el) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canGL = (() => {
+      try {
+        const c = document.createElement('canvas');
+        return !!(c.getContext('webgl2') || c.getContext('webgl'));
+      } catch {
+        return false;
+      }
+    })();
+    const zones = [...el.querySelectorAll<HTMLElement>('[data-zone]')];
+    const replay = el.querySelector<HTMLButtonElement>('[data-stage-replay]');
+    if (reduce || !canGL) {
+      el.classList.add('is-static', 'is-done'); // poster image + the full list, no motion
+    } else {
+      el.classList.add('is-live');
+      let api: any = null;
+      const boot = async () => {
+        if (api) return;
+        const { mount } = el.dataset.stage === 'kit' ? await import('../../scripts/stage-kit.js') : await import('../../scripts/stage-turbine.js');
+        api = mount(el, { onDone: () => replay && (replay.hidden = false) });
+        if (!api) {
+          el.classList.remove('is-live');
+          el.classList.add('is-static', 'is-done');
+          return;
+        }
+        (window as any).__stage = api;
+        const set = (id: string | null) => {
+          api.highlight(id);
+          zones.forEach((z) => z.classList.toggle('is-hot', z.dataset.zone === id));
+        };
+        zones.forEach((z) => {
+          z.addEventListener('pointerenter', () => set(z.dataset.zone!));
+          z.addEventListener('pointerleave', () => set(null));
+          z.addEventListener('focus', () => set(z.dataset.zone!));
+          z.addEventListener('blur', () => set(null));
+          if (!z.querySelector('a')) z.addEventListener('click', () => set(z.classList.contains('is-hot') && matchMedia('(hover: none)').matches ? null : z.dataset.zone!));
+          z.addEventListener('focusin', () => set(z.dataset.zone!));
+          z.addEventListener('focusout', () => set(null));
+        });
+        el.querySelectorAll<HTMLElement>('[data-stage-pin]').forEach((p) => {
+          p.addEventListener('pointerenter', () => set(p.dataset.stagePin!));
+          p.addEventListener('pointerleave', () => set(null));
+        });
+        replay?.addEventListener('click', () => {
+          replay.hidden = true;
+          api.play();
+        });
+      };
+      // Fetch three.js in idle time, well before the section scrolls into view.
+      const idle = (window as any).requestIdleCallback || ((f: () => void) => setTimeout(f, 600));
+      const near = new IntersectionObserver(
+        (e) => {
+          if (e[0].isIntersecting) {
+            near.disconnect();
+            boot();
+          }
+        },
+        { rootMargin: '150% 0px' },
+      );
+      near.observe(el);
+      idle(() => setTimeout(boot, 1200));
+    }
+  }
+</script>
+
+<style>
+  .stage {
+    position: relative;
+    padding-block: var(--section);
+    overflow: hidden;
+  }
+  .stage__head {
+    display: grid;
+    gap: 22px;
+    max-width: 1080px;
+  }
+  .stage__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 72px);
+    align-items: stretch;
+    margin-top: clamp(32px, 4vw, 64px);
+  }
+  .stage__view {
+    position: relative;
+    align-self: start;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    border: 1px solid var(--c-line-dark);
+    border-radius: var(--r-1);
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255, 190, 140, 0.62) 0, rgba(255, 150, 85, 0.34) 5%, rgba(255, 145, 77, 0.12) 22%, rgba(255, 145, 77, 0) 52%),
+      linear-gradient(180deg, #14181a 0%, #0b0d0e 78%);
+    overflow: hidden;
+  }
+  .stage__canvas,
+  .stage__poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .stage__poster {
+    object-fit: cover;
+  }
+  .stage.is-live .stage__poster {
+    display: none;
+  }
+  .stage.is-static .stage__canvas,
+  .stage.is-static .stage__pins {
+    display: none;
+  }
+  .stage__pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    pointer-events: auto;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .stage.is-done .pin {
+    opacity: 1;
+  }
+  .pin i {
+    position: absolute;
+    left: -11px;
+    top: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--c-orange);
+    background: rgba(11, 13, 14, 0.5);
+    transition:
+      transform var(--d-2) var(--ease-out),
+      background-color var(--d-2) ease;
+  }
+  .pin i::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: var(--c-orange);
+  }
+  .pin::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
+  }
+  .pin.is-hot i {
+    transform: scale(1.5);
+    background: rgba(255, 145, 77, 0.35);
+  }
+  .stage__replay {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+    background: rgba(11, 13, 14, 0.6);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stage__replay:hover {
+    background: var(--c-orange);
+    border-color: var(--c-orange);
+    color: var(--c-ink);
+  }
+  .stage__cap {
+    position: absolute;
+    left: 36px;
+    top: 17px;
+    right: 120px;
+    color: var(--c-on-dark-3);
+    z-index: 2;
+  }
+  .stage__side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+  }
+  .stage__list {
+    border-top: 1px solid var(--c-line-dark);
+  }
+  /* layout is fixed from the start; only opacity changes when the build finishes */
+  :global(.js) .stage.is-live .stage__list,
+  :global(.js) .stage.is-live .stage__cta {
+    opacity: 0;
+  }
+  :global(.js) .stage.is-live.is-done .stage__list,
+  :global(.js) .stage.is-live.is-done .stage__cta {
+    opacity: 1;
+    transition: opacity 0.7s ease;
+  }
+  .zone {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    padding: 20px 14px 20px 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    cursor: default;
+    outline-offset: -2px;
+    transition: background-color var(--d-2) ease;
+  }
+  .zone__n {
+    color: var(--c-orange);
+    padding-top: 5px;
+  }
+  .zone__t {
+    transition: color var(--d-1) ease;
+  }
+  .zone__note {
+    font-size: 0.8125rem;
+    color: var(--c-on-dark-3);
+    margin-top: 2px;
+  }
+  .zone__items {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--c-on-dark-2);
+    text-wrap: pretty;
+  }
+  .zone--link a {
+    display: grid;
+    gap: 2px;
+  }
+  .zone--link .zone__note {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .zone--link .zone__items {
+    margin-top: 6px;
+    font-size: 0.875rem;
+  }
+  .stage--kit .zone {
+    padding-block: 13px;
+  }
+  .stage--kit .stage__view {
+    background:
+      radial-gradient(circle at 78% 12%, rgba(255, 190, 140, 0.4) 0, rgba(255, 150, 85, 0.2) 6%, rgba(255, 145, 77, 0.07) 26%, rgba(255, 145, 77, 0) 55%),
+      linear-gradient(180deg, #14181a 0%, #0b0d0e 78%);
+  }
+  .zone.is-hot {
+    background: linear-gradient(90deg, rgba(255, 145, 77, 0.12), rgba(255, 145, 77, 0));
+  }
+  .zone.is-hot .zone__t {
+    color: var(--c-orange);
+  }
+  .stage__cta {
+    align-self: flex-start;
+  }
+  @media (max-width: 980px) {
+    .stage__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stage__view {
+      aspect-ratio: 1 / 1.08;
+    }
+  }
+</style>

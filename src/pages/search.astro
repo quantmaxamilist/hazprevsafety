@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import Icon from '../components/site/Icon.astro';
+---
+
+<Base title="Search – HAZPREV Safety" noindex>
+  <PageHero tag="Search" title="Search our range" crumbs={[{ label: 'Search' }]} size="s" />
+  <section class="section--s on-dark sp">
+    <div class="wrap">
+      <form class="sp__form" action="/search" method="get" role="search">
+        <Icon name="search" size={22} />
+        <input type="search" name="q" placeholder="Search" aria-label="Search" data-search-page-input />
+        <button class="btn btn--s" type="submit">Search <span class="btn__ico"><Icon name="arrow" /></span></button>
+      </form>
+      <p class="label sp__count" data-search-page-count aria-live="polite"></p>
+      <div data-search-page></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sp {
+    min-height: 50vh;
+  }
+  .sp__form {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--c-orange);
+  }
+  .sp__form input {
+    background: none;
+    border: 0;
+    outline: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 112;
+    font-size: clamp(1.25rem, 1rem + 1.6vw, 2.25rem);
+    letter-spacing: -0.025em;
+    color: var(--c-on-dark);
+    min-width: 0;
+  }
+  .sp__count {
+    color: var(--c-on-dark-3);
+    padding: 18px 0 6px;
+  }
+</style>

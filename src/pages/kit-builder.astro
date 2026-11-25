@@ -1,0 +1,837 @@
+---
+// The HAZPREV Compliance Kit Builder. Every list, option and field name comes from the old site's
+// builder (src/data/generated/kit-builder.json); the quote posts to the same Formspree form with
+// the same field names, so requests reach the client exactly as they do today.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/site/Icon.astro';
+import { kitBuilder as t, company, forms } from '../data/site';
+import kb from '../data/generated/kit-builder.json';
+
+const sectorIcons = ['sector-construction', 'sector-energy', 'sector-facilities', 'sector-datacentres', 'sector-haulage'];
+const kitIcons: Record<string, string> = { site: 'kit-site', employee: 'kit-employee', vehicle: 'kit-vehicle', rental: 'kit-rental', '': 'kit-replenishment' };
+const steps = ['Industry', 'Kit type', 'Build', 'Quote', 'Details'];
+const f = t.step5.fields;
+---
+
+<Base title="HAZPREV Kit Builder – HAZPREV Safety" description={`${t.heading}. ${t.step1.sub} ${t.step5.sub}`} header="solid">
+  <section class="kb on-paper" data-kb data-action={forms.kitBuilderAction} data-live={String(forms.live)}>
+    <header class="kb__head on-dark">
+      <div class="wrap kb__head-in">
+        <div>
+          <p class="tag">{t.title}</p>
+          <h1 class="h-2 kb__h">{t.heading}</h1>
+        </div>
+        <ol class="kb__steps" aria-label="Progress">
+          {steps.map((s, i) => <li class:list={[i === 0 && 'is-on']} data-step-dot={i + 1}><span class="label">{String(i + 1).padStart(2, '0')}</span><span class="kb__step-t">{s}</span></li>)}
+        </ol>
+      </div>
+    </header>
+
+    <div class="wrap kb__body">
+      <!-- 1 industry -->
+      <div class="kb__screen is-on" data-screen="1">
+        <div class="kb__intro">
+          <h2 class="h-1">{t.step1.title}</h2>
+          <p class="lede muted">{t.step1.sub}</p>
+        </div>
+        <div class="kb__cards" role="radiogroup" aria-label={t.step1.title}>
+          {
+            kb.sectors.map((s, i) => (
+              <button class="kbc" type="button" role="radio" aria-checked="false" data-sector={s}>
+                <span class="kbc__ico"><Icon name={sectorIcons[i]} size={30} /></span>
+                <span class="kbc__t">{s}</span>
+                <span class="kbc__tick"><Icon name="check" size={16} /></span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="kb__nav">
+          <button class="btn btn--dark" type="button" data-go="2" data-need="sector" disabled>{t.step1.next} <span class="btn__ico"><Icon name="arrow" /></span></button>
+        </div>
+      </div>
+
+      <!-- 2 kit type -->
+      <div class="kb__screen" data-screen="2" hidden>
+        <button class="kb__back" type="button" data-go="1"><Icon name="arrow" size={16} />{t.back}</button>
+        <div class="kb__intro">
+          <h2 class="h-1">{t.step2.title}</h2>
+          <p class="lede muted">{t.step2.sub}</p>
+        </div>
+        <div class="kb__cards" role="radiogroup" aria-label={t.step2.title}>
+          {
+            kb.kits.map((k) => (
+              <button class="kbc" type="button" role="radio" aria-checked="false" data-kit={k.type} data-kit-name={k.name} disabled={k.disabled}>
+                <span class="kbc__ico"><Icon name={kitIcons[k.type]} size={30} /></span>
+                <span class="kbc__t">{k.name}</span>
+                {k.note ? <span class="chip kbc__note">{k.note}</span> : <span class="kbc__tick"><Icon name="check" size={16} /></span>}
+              </button>
+            ))
+          }
+        </div>
+        <div class="kb__nav">
+          <button class="btn btn--dark" type="button" data-go="3" data-need="kit" disabled>{t.step2.next} <span class="btn__ico"><Icon name="arrow" /></span></button>
+        </div>
+      </div>
+
+      <!-- 3 build -->
+      <div class="kb__screen" data-screen="3" hidden>
+        <button class="kb__back" type="button" data-go="2"><Icon name="arrow" size={16} />{t.back}</button>
+        <div class="kb__build">
+          <div class="kb__build-main">
+            <div class="kb__intro kb__intro--row">
+              <div>
+                <h2 class="h-1">{t.step3.title}</h2>
+                <p class="lede muted">{t.step3.sub}</p>
+              </div>
+              <span class="chip kb__pill" data-sector-pill>—</span>
+            </div>
+
+            {
+              kb.sections.map((sec, si) => (
+                <details class="acc" data-section={sec.id} data-kits={sec.kitTypes.join(' ')} hidden>
+                  <summary>
+                    <span class="acc__t">{sec.title}</span>
+                    <span class="acc__n label" data-section-count hidden>0</span>
+                    <span class="acc__arrow"><Icon name="plus" size={18} /></span>
+                  </summary>
+                  <div class="acc__body">
+                    {sec.groups.map((g) => (
+                      <>
+                        {g.heading && <p class="label acc__sub">{g.heading}</p>}
+                        {g.note && <p class="acc__note">{g.note}</p>}
+                        {g.rows.map((r) =>
+                          r.selectAll ? (
+                            <label class="row row--all">
+                              <input type="checkbox" data-select-all />
+                              <span class="row__name">{r.name}</span>
+                            </label>
+                          ) : (
+                            <div class="row" data-row data-name={r.name}>
+                              <div class="row__info">
+                                <span class="row__name">
+                                  {r.name}
+                                  {r.rental && <span class="chip row__rental">{t.rentalBadge}</span>}
+                                </span>
+                                {r.hint && <span class="row__hint">{r.hint}</span>}
+                              </div>
+                              <div class="row__ctrl">
+                                {r.sizes.length > 0 && (
+                                  <select class="row__size" aria-label={`${r.name} — size`} data-size>
+                                    {r.sizes.map((s) => <option>{s}</option>)}
+                                  </select>
+                                )}
+                                <span class="qty">
+                                  <button type="button" data-q="-1" aria-label={`Fewer: ${r.name}`}>−</button>
+                                  <output data-qty-num>0</output>
+                                  <button type="button" data-q="1" aria-label={`More: ${r.name}`}>+</button>
+                                </span>
+                              </div>
+                            </div>
+                          ),
+                        )}
+                      </>
+                    ))}
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+
+          <aside class="kb__side">
+            <div class="kb__sum">
+              <p class="label kb__sum-l">{t.step3.selected}</p>
+              <p class="kb__sum-n"><span class="numeral" data-item-count>0</span><span>{t.step3.added}</span></p>
+              <ul class="kb__sum-list" data-sum-list></ul>
+              <button class="btn btn--full" type="button" data-view-quote>{t.step3.next} <span class="btn__ico"><Icon name="arrow" /></span></button>
+              <p class="kb__sum-note">{t.step5.sub}</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- 4 review -->
+      <div class="kb__screen" data-screen="4" hidden>
+        <button class="kb__back" type="button" data-go="3"><Icon name="arrow" size={16} />{t.back}</button>
+        <div class="kb__narrow">
+          <div class="kb__intro">
+            <h2 class="h-1">{t.step4.title}</h2>
+            <p class="lede muted">{t.step4.sub}</p>
+          </div>
+          <div class="kb__total" data-total-bar hidden>
+            <div>
+              <p class="label">{t.step4.total}</p>
+              <p class="h-3"><span data-basket-count>0</span> products</p>
+            </div>
+            <button class="btn btn--ghost btn--s btn--plain" type="button" data-another>+ {t.step4.another}</button>
+          </div>
+          <div data-quote></div>
+          <p class="kb__empty" data-quote-empty>{t.step4.empty}</p>
+          <div class="kb__nav">
+            <button class="btn btn--dark" type="button" data-go="5" data-need="basket" disabled>{t.step4.next} <span class="btn__ico"><Icon name="arrow" /></span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 details -->
+      <div class="kb__screen" data-screen="5" hidden>
+        <button class="kb__back" type="button" data-go="4"><Icon name="arrow" size={16} />{t.back}</button>
+        <div class="kb__narrow">
+          <div class="kb__intro">
+            <h2 class="h-1">{t.step5.title}</h2>
+            <p class="lede muted">{t.step5.sub}</p>
+          </div>
+          <form class="kb__form" data-quote-form action={forms.kitBuilderAction} method="POST">
+            <input type="hidden" name="_subject" value={forms.kitBuilderSubject} />
+            <input type="hidden" name="Sector" data-hidden-sector />
+            <input type="hidden" name="Kit Type" data-hidden-kit />
+            <input type="hidden" name="Product Selections" data-hidden-selections />
+            <p class="label kb__form-g">{t.step5.groups[0]}</p>
+            <div class="kb__form-2">
+              <label class="field"><span>{f.Name.label} *</span><input class="input" name="Name" placeholder={f.Name.placeholder} autocomplete="name" required /></label>
+              <label class="field"><span>{f.Company.label} *</span><input class="input" name="Company" placeholder={f.Company.placeholder} autocomplete="organization" required /></label>
+              <label class="field"><span>{f.Email.label} *</span><input class="input" type="email" name="Email" placeholder={f.Email.placeholder} autocomplete="email" required /></label>
+              <label class="field"><span>{f.Phone.label} *</span><input class="input" type="tel" name="Phone" placeholder={f.Phone.placeholder} autocomplete="tel" required /></label>
+            </div>
+            <p class="label kb__form-g">{t.step5.groups[1]}</p>
+            <label class="field"><span>{f['Delivery Address'].label} *</span><textarea class="input" name="Delivery Address" rows="3" placeholder={f['Delivery Address'].placeholder} required></textarea></label>
+            <label class="field kb__form-pc"><span>{f.Postcode.label} *</span><input class="input" name="Postcode" placeholder={f.Postcode.placeholder} autocomplete="postal-code" required /></label>
+            <p class="label kb__form-g">{t.step5.groups[2]}</p>
+            <label class="field"><span class="visually-hidden">{f.Notes.label}</span><textarea class="input" name="Notes" rows="3" placeholder={f.Notes.placeholder}></textarea></label>
+            <button class="btn btn--dark" type="submit">{t.step5.submit} <span class="btn__ico"><Icon name="arrow" /></span></button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 6 done -->
+      <div class="kb__screen" data-screen="6" hidden>
+        <div class="kb__done">
+          <span class="kb__done-ico"><Icon name="check" size={34} /></span>
+          <h2 class="h-1">{t.done.title}</h2>
+          <p class="lede">{t.done.lines[0]}<br />{t.done.lines[1]}</p>
+          {!forms.live && <p class="chip kb__preview">Preview build — nothing was sent</p>}
+          <div class="kb__done-box">
+            <p class="h-4">{t.done.nextHeading}</p>
+            <p class="muted">{t.done.next}</p>
+            <p class="muted">{t.done.urgent} <a href={company.phoneHref}>{t.done.urgentPhone}</a></p>
+          </div>
+          <a class="btn btn--dark" href="/collections">Shop our range <span class="btn__ico"><Icon name="arrow" /></span></a>
+        </div>
+      </div>
+
+      <ul class="kb__promises">
+        {t.promises.map((p) => <li><Icon name="check" size={18} />{p}</li>)}
+      </ul>
+    </div>
+
+    <!-- phone: fixed bar while building -->
+    <div class="kb__bar" data-kb-bar hidden>
+      <p><strong data-item-count>0</strong> {t.step3.added}</p>
+      <button class="btn btn--s" type="button" data-view-quote>{t.step3.next} <span class="btn__ico"><Icon name="arrow" /></span></button>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/kit-builder.js';
+</script>
+
+<style>
+  .kb {
+    padding-top: calc(var(--header-h) + var(--util-h));
+    min-height: 100vh;
+  }
+  .kb__head-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    padding-block: clamp(28px, 3.6vw, 52px) 0;
+  }
+  .kb__h {
+    margin-top: 16px;
+    max-width: 22ch;
+    padding-bottom: clamp(24px, 3vw, 40px);
+  }
+  .kb__steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(86px, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1 1 480px;
+    max-width: 640px;
+  }
+  .kb__steps li {
+    display: grid;
+    gap: 6px;
+    padding: 12px 10px 16px 0;
+    border-top: 3px solid var(--c-ink-4);
+    color: var(--c-on-dark-3);
+    transition:
+      border-color var(--d-2) ease,
+      color var(--d-2) ease;
+  }
+  .kb__steps li.is-on {
+    border-color: var(--c-orange);
+    color: var(--c-on-dark);
+  }
+  .kb__steps li.is-on .label {
+    color: var(--c-orange);
+  }
+  .kb__step-t {
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+  .kb__body {
+    padding-block: clamp(28px, 4vw, 64px) var(--section-s);
+  }
+  .kb__screen.is-on {
+    animation: kb-in 0.45s var(--ease-out) both;
+  }
+  @keyframes kb-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+  }
+  .kb__intro {
+    display: grid;
+    gap: 12px;
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+  .kb__intro--row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .kb__pill {
+    background: var(--c-orange);
+    border-color: var(--c-orange);
+    color: var(--c-ink);
+    height: 30px;
+  }
+  .kb__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-text-2);
+  }
+  .kb__back :global(svg) {
+    transform: rotate(180deg);
+  }
+  .kb__back:hover {
+    color: var(--c-text);
+  }
+  .kb__cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kbc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: clamp(28px, 5vw, 84px);
+    min-height: 200px;
+    padding: 18px;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+    text-align: left;
+    transition:
+      background-color var(--d-2) ease,
+      color var(--d-2) ease,
+      border-color var(--d-2) ease;
+  }
+  .kbc__ico {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    background: var(--c-paper);
+    border-radius: var(--r-1);
+    color: var(--c-text);
+    transition:
+      background-color var(--d-2) ease,
+      color var(--d-2) ease;
+  }
+  .kbc__t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 108;
+    font-size: clamp(1rem, 0.9rem + 0.45vw, 1.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  .kbc__tick {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: 50%;
+    color: transparent;
+    transition: all var(--d-2) ease;
+  }
+  .kbc__note {
+    position: absolute;
+    right: 14px;
+    top: 16px;
+  }
+  .kbc:hover:not([disabled]) {
+    border-color: var(--c-ink);
+  }
+  .kbc[aria-checked='true'] {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    color: var(--c-on-dark);
+  }
+  .kbc[aria-checked='true'] .kbc__ico {
+    background: var(--c-orange);
+    color: var(--c-ink);
+  }
+  .kbc[aria-checked='true'] .kbc__tick {
+    background: var(--c-orange);
+    border-color: var(--c-orange);
+    color: var(--c-ink);
+  }
+  .kbc[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .kb__nav {
+    margin-top: 26px;
+  }
+
+  .kb__build {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: clamp(20px, 3vw, 48px);
+    align-items: start;
+  }
+  .acc {
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+  }
+  .acc + .acc {
+    margin-top: 8px;
+  }
+  .acc summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .acc summary::-webkit-details-marker {
+    display: none;
+  }
+  .acc__t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 108;
+    font-size: 1.125rem;
+    letter-spacing: -0.015em;
+  }
+  .acc__n {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    background: var(--c-orange);
+    border-radius: 12px;
+    color: var(--c-ink);
+  }
+  .acc__arrow {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-1);
+    transition: transform var(--d-2) var(--ease-out);
+  }
+  .acc[open] .acc__arrow {
+    transform: rotate(45deg);
+  }
+  .acc__body {
+    padding: 0 18px 10px;
+  }
+  .acc__sub {
+    color: var(--c-orange-deep);
+    padding: 14px 0 6px;
+  }
+  .acc__note {
+    padding: 11px 14px;
+    margin-bottom: 6px;
+    background: var(--c-paper);
+    border-left: 3px solid var(--c-orange);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--c-text-2);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid var(--c-line);
+  }
+  .row--all {
+    grid-template-columns: auto minmax(0, 1fr);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .row--all input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--c-ink);
+    margin: 0;
+  }
+  .row__info {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .row__name {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .row__rental {
+    height: 20px;
+    padding: 0 6px;
+    margin-left: 8px;
+    font-size: 0.5625rem;
+    vertical-align: 2px;
+    border-color: var(--c-orange-deep);
+    color: var(--c-orange-deep);
+  }
+  .row__hint {
+    font-size: 0.8125rem;
+    color: var(--c-text-3);
+  }
+  .row__ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .row__size {
+    height: 36px;
+    max-width: 132px;
+    padding: 0 8px;
+    background: var(--c-white);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-1);
+    font-size: 0.8125rem;
+  }
+  .row.is-picked .row__name {
+    font-weight: 700;
+  }
+  .row.is-picked :global(.qty) {
+    border-color: var(--c-ink);
+    background: var(--c-orange);
+  }
+  .kb__side {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+  .kb__sum {
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    border-radius: var(--r-1);
+  }
+  .kb__sum-l {
+    color: var(--c-orange);
+  }
+  .kb__sum-n {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--c-on-dark-2);
+  }
+  .kb__sum-n .numeral {
+    font-size: 4rem;
+    color: var(--c-on-dark);
+  }
+  .kb__sum-list {
+    display: grid;
+    gap: 0;
+    max-height: 264px;
+    overflow-y: auto;
+    border-top: 1px solid var(--c-line-dark);
+    font-size: 0.8125rem;
+  }
+  .kb__sum-list:empty {
+    display: none;
+  }
+  .kb__sum-list :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    color: var(--c-on-dark-2);
+  }
+  .kb__sum-list :global(b) {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--c-orange);
+    white-space: nowrap;
+  }
+  .kb__sum-note {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--c-on-dark-3);
+  }
+
+  .kb__narrow {
+    max-width: 860px;
+  }
+  .kb__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    border-radius: var(--r-1);
+    margin-bottom: 14px;
+  }
+  .kb__total .label {
+    color: var(--c-orange);
+    margin-bottom: 6px;
+  }
+  .kb__empty {
+    padding: 32px 0;
+    color: var(--c-text-2);
+  }
+  :global(.qs) {
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+    padding: 6px 18px 10px;
+    margin-bottom: 10px;
+  }
+  :global(.qs__t) {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--c-orange-deep);
+    padding: 12px 0 8px;
+  }
+  :global(.qi) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--c-line);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  :global(.qi small) {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--c-text-3);
+  }
+  :global(.qi__rm) {
+    font-size: 0.75rem;
+    color: var(--c-text-3);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .kb__form {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+  .kb__form > .field,
+  .kb__form-2 {
+    width: 100%;
+  }
+  .kb__form-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .kb__form-g {
+    color: var(--c-orange-deep);
+    margin-top: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--c-line-strong);
+    width: 100%;
+  }
+  .kb__form > .kb__form-pc {
+    max-width: 260px;
+  }
+  .kb__done {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    max-width: 720px;
+    padding-block: clamp(16px, 3vw, 48px);
+  }
+  .kb__done-ico {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    background: var(--c-orange);
+    border-radius: 50%;
+  }
+  .kb__preview {
+    border-color: var(--c-orange-deep);
+    color: var(--c-orange-deep);
+  }
+  .kb__done-box {
+    display: grid;
+    gap: 10px;
+    padding: 20px;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-left: 3px solid var(--c-orange);
+    border-radius: var(--r-1);
+  }
+  .kb__done-box a {
+    font-weight: 600;
+    color: var(--c-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .kb__promises {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 40px;
+    margin-top: clamp(36px, 5vw, 72px);
+    padding-top: 22px;
+    border-top: 1px solid var(--c-line-strong);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .kb__promises li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .kb__promises :global(svg) {
+    color: var(--c-orange-deep);
+    margin-top: 3px;
+  }
+  .kb__bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    font-size: 0.875rem;
+  }
+  .kb__bar strong {
+    font-family: var(--font-mono);
+    color: var(--c-orange);
+    font-size: 1rem;
+  }
+
+  @media (max-width: 1100px) {
+    .kb__cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .kb__build {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kb__side {
+      display: none;
+    }
+    .kb__bar:not([hidden]) {
+      display: flex;
+    }
+  }
+  @media (max-width: 760px) {
+    .kb {
+      padding-top: var(--header-h);
+    }
+    .kb__steps {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      flex-basis: 100%;
+    }
+    .kb__step-t {
+      display: none;
+    }
+    .kb__steps li {
+      padding-bottom: 12px;
+    }
+    .kb__h {
+      padding-bottom: 4px;
+    }
+    .kb__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kbc {
+      min-height: 150px;
+      padding: 14px;
+      gap: 20px;
+    }
+    .kbc__ico {
+      width: 44px;
+      height: 44px;
+    }
+    .kb__form-2,
+    .kb__promises {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .row--all {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .row__ctrl {
+      justify-content: space-between;
+    }
+    .acc summary {
+      padding: 15px 14px;
+    }
+    .acc__body {
+      padding: 0 14px 8px;
+    }
+    :global(.qi) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    :global(.qi__rm) {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .kb__nav .btn {
+      width: 100%;
+    }
+  }
+</style>

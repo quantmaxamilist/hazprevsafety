@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import EnquiryBand from '../../components/site/EnquiryBand.astro';
+import Icon from '../../components/site/Icon.astro';
+import { projects } from '../../data/site';
+import { articles } from '../../data/articles';
+---
+
+<Base title="Projects and Case Studies – HAZPREV Safety" description={projects.body[0]}>
+  <PageHero tag="Projects" title={projects.title} lede={projects.body[0]} image="/media/ind-renewables.jpg" crumbs={[{ label: projects.title }]} />
+  <section class="section on-paper">
+    <div class="wrap">
+      <p class="statement pj__intro" data-reveal>{projects.body[1]}</p>
+      <div class="pj__list">
+        {
+          articles.map((a, i) => (
+            <a class="pj" href={`/projects/${a.slug}`} data-reveal>
+              <span class="pj__media frame ticks"><img class="graded" src={a.cover.src} alt={a.cover.alt} width="1920" height="1080" loading={i ? 'lazy' : 'eager'} decoding="async" /></span>
+              <span class="pj__body">
+                <span class="label pj__date">{a.dateLabel}{a.client && ` — ${a.client}`}</span>
+                <span class="h-2 pj__t">{a.listTitle}</span>
+                <span class="muted pj__x">{a.excerpt}</span>
+                <span class="link-arrow">Read the case study <Icon name="arrow" /></span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+  <EnquiryBand />
+</Base>
+
+<style>
+  .pj__intro {
+    max-width: 44ch;
+    margin-bottom: clamp(36px, 5vw, 80px);
+  }
+  .pj__list {
+    display: grid;
+    gap: clamp(36px, 5vw, 80px);
+  }
+  .pj {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 72px);
+    align-items: center;
+  }
+  .pj:nth-child(even) .pj__media {
+    order: 2;
+  }
+  .pj__media {
+    aspect-ratio: 16 / 10;
+  }
+  .pj__media img {
+    transition: transform 0.9s var(--ease-out);
+  }
+  .pj:hover .pj__media img {
+    transform: scale(1.04);
+  }
+  .pj__body {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  .pj__date {
+    color: var(--c-orange-deep);
+  }
+  @media (max-width: 860px) {
+    .pj {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pj:nth-child(even) .pj__media {
+      order: 0;
+    }
+  }
+</style>

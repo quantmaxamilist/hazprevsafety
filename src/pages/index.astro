@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import Sections from '../components/home/Sections.astro';
+import Stage from '../components/home/Stage.astro';
+import { home } from '../data/site';
+---
+
+<Base title={home.title} description={`${home.heading}. ${home.sub}.`}>
+  <Hero />
+  <Sections>
+    <Stage slot="stage" />
+  </Sections>
+</Base>

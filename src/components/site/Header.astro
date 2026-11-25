@@ -1,0 +1,520 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { company } from '../../data/site';
+import { liveCollections, products } from '../../lib/catalog';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/kit-builder', label: 'Kit Builder' },
+  { href: '/hire-and-service', label: 'Hire and Service' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
+const isShop = path.startsWith('/collections') || path.startsWith('/products');
+const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+---
+
+<header class="hd" data-header>
+  <div class="hd__util">
+    <div class="wrap hd__util-in">
+      <span class="hd__util-item"><Icon name="clock" size={14} />{company.hoursLabel}: {company.hours}</span>
+      <span class="hd__util-right">
+        <a class="hd__util-item" href={company.emailHref}><Icon name="mail" size={14} />{company.email}</a>
+        <a class="hd__util-item" href={company.phoneHref}><Icon name="phone" size={14} />{company.phoneDisplay}</a>
+      </span>
+    </div>
+  </div>
+  <div class="hd__bar">
+    <div class="wrap hd__bar-in">
+      <a class="hd__logo" href="/" aria-label="HAZPREV Safety — home"><Logo /></a>
+
+      <nav class="hd__nav" aria-label="Main">
+        <div class="hd__mega-wrap" data-mega>
+          <a class="hd__link hd__link--mega" href="/collections" aria-current={isShop ? 'page' : undefined} aria-haspopup="true" aria-expanded="false" data-mega-trigger>
+            Safety Products
+            <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.500 3.500L8 1" fill="none" stroke="currentColor" stroke-width="1.500"></path></svg>
+          </a>
+          <div class="mega" data-mega-panel>
+            <div class="wrap mega__in">
+              <ul class="mega__list">
+                {
+                  liveCollections.map((c, i) => (
+                    <li>
+                      <a class="mega__item" href={`/collections/${c.handle}`}>
+                        <span class="mega__ico"><Icon name={c.handle} size={22} /></span>
+                        <span class="mega__name">{c.navTitle}</span>
+                        <span class="mega__count label">{c.products.length}</span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+              <div class="mega__side">
+                <a class="mega__all" href="/collections/all">
+                  <span class="label">All products</span>
+                  <span class="mega__all-n">{products.length}</span>
+                  <span class="link-arrow">Shop our range <Icon name="arrow" /></span>
+                </a>
+                <a class="mega__kit" href="/kit-builder">
+                  <span class="label">HAZPREV Kit Builder</span>
+                  <span class="mega__kit-t">We'll help you build the right compliance kit for your sector.</span>
+                  <span class="link-arrow">Build My Kit <Icon name="arrow" /></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {nav.map((n) => <a class="hd__link" href={n.href} aria-current={cur(n.href)}>{n.label}</a>)}
+      </nav>
+
+      <div class="hd__tools">
+        <a class="hd__phone" href={company.phoneHref}><Icon name="phone" size={16} /><span>{company.phoneLocal}</span></a>
+        <button class="hd__tool" type="button" data-search-open aria-label="Search products"><Icon name="search" size={20} /></button>
+        <button class="hd__tool hd__cart" type="button" data-cart-open aria-label="Open cart">
+          <Icon name="cart" size={20} /><span class="hd__cart-n" data-cart-count hidden>0</span>
+        </button>
+        <button class="hd__tool hd__burger" type="button" data-menu-open aria-label="Open menu" aria-expanded="false"><Icon name="menu" size={22} /></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="mnav" data-menu aria-hidden="true" inert>
+  <div class="mnav__top">
+    <a href="/" aria-label="HAZPREV Safety — home"><Logo /></a>
+    <button class="hd__tool" type="button" data-menu-close aria-label="Close menu"><Icon name="close" size={22} /></button>
+  </div>
+  <nav class="mnav__nav" aria-label="Mobile">
+    <p class="label mnav__lab">Safety Products</p>
+    <ul class="mnav__ranges">
+      {
+        liveCollections.map((c) => (
+          <li>
+            <a href={`/collections/${c.handle}`}>
+              <Icon name={c.handle} size={20} /><span>{c.navTitle}</span><span class="label">{c.products.length}</span>
+            </a>
+          </li>
+        ))
+      }
+      <li><a href="/collections/all"><Icon name="arrow" size={20} /><span>All products</span><span class="label">{products.length}</span></a></li>
+    </ul>
+    <ul class="mnav__main">
+      {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="mnav__foot">
+    <a class="btn btn--full" href="/kit-builder">Build My Kit <span class="btn__ico"><Icon name="arrow" /></span></a>
+    <a class="mnav__tel" href={company.phoneHref}><Icon name="phone" size={18} />{company.phoneDisplay}</a>
+    <a class="mnav__tel" href={company.emailHref}><Icon name="mail" size={18} />{company.email}</a>
+    <p class="label muted">{company.hoursLabel}: {company.hours}</p>
+  </div>
+</div>
+
+<style>
+  .hd {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: var(--z-header);
+    color: var(--c-on-dark);
+    transition: transform var(--d-2) var(--ease-out);
+  }
+  .hd__util {
+    height: var(--util-h);
+    border-bottom: 1px solid var(--c-line-dark);
+    background: rgba(11, 13, 14, 0.5);
+    font-size: 0.75rem;
+    color: var(--c-on-dark-2);
+  }
+  :global(.hd-solid) .hd__util {
+    background: var(--c-ink);
+  }
+  .hd__util-in {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .hd__util-right {
+    display: flex;
+    gap: 26px;
+  }
+  .hd__util-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    transition: color var(--d-1) ease;
+  }
+  a.hd__util-item:hover {
+    color: var(--c-orange);
+  }
+  .hd__bar {
+    position: relative;
+    height: var(--header-h);
+    background: linear-gradient(180deg, rgba(11, 13, 14, 0.62), rgba(11, 13, 14, 0));
+    transition: background-color var(--d-2) ease;
+  }
+  .hd__bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 13, 14, 0.96);
+    border-bottom: 1px solid var(--c-line-dark);
+    opacity: 0;
+    transition: opacity var(--d-2) ease;
+    z-index: -1;
+  }
+  :global(.is-scrolled) .hd__bar::after,
+  :global(.mega-open) .hd__bar::after,
+  :global(.hd-solid) .hd__bar::after {
+    opacity: 1;
+  }
+  :global(.is-scrolled) .hd {
+    transform: translate3d(0, calc(var(--util-h) * -1), 0);
+  }
+  .hd__bar-in {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.4vw, 44px);
+  }
+  .hd__logo {
+    flex: none;
+    display: inline-flex;
+  }
+  .hd__nav {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    gap: clamp(14px, 1.9vw, 34px);
+    margin-right: auto;
+  }
+  .hd__mega-wrap {
+    display: flex;
+    align-items: stretch;
+  }
+  .hd__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--c-on-dark);
+  }
+  .hd__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    height: 2px;
+    background: var(--c-orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-2) var(--ease-out);
+  }
+  .hd__link:hover::after,
+  .hd__link[aria-current='page']::after,
+  .hd__link[aria-expanded='true']::after {
+    transform: none;
+  }
+  .hd__tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+  .hd__phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 14px;
+    margin-right: 6px;
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    transition:
+      background-color var(--d-1) ease,
+      color var(--d-1) ease,
+      border-color var(--d-1) ease;
+  }
+  .hd__phone:hover {
+    background: var(--c-orange);
+    border-color: var(--c-orange);
+    color: var(--c-ink);
+  }
+  .hd__tool {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--r-1);
+    color: var(--c-on-dark);
+    transition: background-color var(--d-1) ease;
+  }
+  .hd__tool:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .hd__cart-n {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    display: grid;
+    place-items: center;
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: 9px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .hd__burger {
+    display: none;
+  }
+
+  /* mega */
+  .mega {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--c-ink-2);
+    border-bottom: 1px solid var(--c-line-dark);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, -8px, 0);
+    transition:
+      opacity var(--d-2) ease,
+      transform var(--d-2) var(--ease-out),
+      visibility 0s linear var(--d-2);
+  }
+  .hd__mega-wrap.is-open .mega {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .mega__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 72px);
+    padding-block: 34px 40px;
+  }
+  .mega__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  .mega__item {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    transition: color var(--d-1) ease;
+  }
+  .mega__ico {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+    color: var(--c-orange);
+    transition:
+      background-color var(--d-1) ease,
+      color var(--d-1) ease;
+  }
+  .mega__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 108;
+    font-size: 1.0625rem;
+    letter-spacing: -0.012em;
+  }
+  .mega__count {
+    color: var(--c-on-dark-3);
+  }
+  .mega__item:hover .mega__ico {
+    background: var(--c-orange);
+    color: var(--c-ink);
+  }
+  .mega__side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .mega__all,
+  .mega__kit {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border-radius: var(--r-1);
+    min-height: 208px;
+  }
+  .mega__all {
+    background: var(--c-ink-3);
+  }
+  .mega__all-n {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 116;
+    font-size: 3.5rem;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  .mega__kit {
+    background: var(--c-orange);
+    color: var(--c-ink);
+  }
+  .mega__kit-t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 106;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+  }
+  .mega__all .link-arrow,
+  .mega__kit .link-arrow {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* mobile menu */
+  .mnav {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-drawer);
+    display: flex;
+    flex-direction: column;
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    transform: translate3d(100%, 0, 0);
+    visibility: hidden;
+    transition:
+      transform var(--d-2) var(--ease-out),
+      visibility 0s linear var(--d-2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mnav.is-open {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .mnav__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+    padding-inline: var(--gutter);
+    border-bottom: 1px solid var(--c-line-dark);
+    flex: none;
+  }
+  .mnav__nav {
+    padding: 22px var(--gutter) 8px;
+  }
+  .mnav__lab {
+    color: var(--c-on-dark-3);
+    margin-bottom: 6px;
+  }
+  .mnav__ranges a {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    font-weight: 500;
+  }
+  .mnav__ranges a :global(svg) {
+    color: var(--c-orange);
+  }
+  .mnav__ranges .label {
+    color: var(--c-on-dark-3);
+  }
+  .mnav__main {
+    margin-top: 22px;
+  }
+  .mnav__main a {
+    display: block;
+    padding: 7px 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 112;
+    font-size: 1.625rem;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .mnav__foot {
+    margin-top: auto;
+    padding: 20px var(--gutter) 28px;
+    display: grid;
+    gap: 14px;
+  }
+  .mnav__tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 1180px) {
+    .hd__nav {
+      display: none;
+    }
+    .hd__burger {
+      display: grid;
+    }
+    .hd__bar-in {
+      justify-content: space-between;
+    }
+  }
+  @media (max-width: 760px) {
+    .hd__util {
+      display: none;
+    }
+    :global(.is-scrolled) .hd {
+      transform: none;
+    }
+    .hd__phone {
+      width: 42px;
+      padding: 0;
+      justify-content: center;
+      border: 0;
+      margin: 0;
+    }
+    .hd__phone span {
+      display: none;
+    }
+    .hd__phone :global(svg) {
+      width: 20px;
+      height: 20px;
+    }
+    .hd__tools {
+      gap: 0;
+      margin-right: -8px;
+    }
+    .hd__logo :global(.logo) {
+      font-size: 17px;
+    }
+  }
+</style>

@@ -1,0 +1,135 @@
+---
+// Shared hero for inner pages: a compact dark band, optional graded photo, one h1.
+interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  tag?: string;
+  title: string;
+  lede?: string;
+  image?: string;
+  imageAlt?: string;
+  crumbs?: Crumb[];
+  size?: 'l' | 'm' | 's';
+  meta?: string;
+}
+const { tag, title, lede, image, imageAlt = '', crumbs = [], size = 'm', meta } = Astro.props;
+---
+
+<section class:list={['ph', 'on-dark', `ph--${size}`, image && 'ph--img']}>
+  {
+    image && (
+      <div class="ph__media" aria-hidden={imageAlt ? undefined : 'true'}>
+        <img class="graded" src={image} alt={imageAlt} width="1920" height="1080" fetchpriority="high" decoding="async" />
+      </div>
+    )
+  }
+  <div class="wrap ph__in">
+    {
+      crumbs.length > 0 && (
+        <nav class="ph__crumbs label" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          {crumbs.map((c) => (
+            <>
+              <span aria-hidden="true">/</span>
+              {c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+            </>
+          ))}
+        </nav>
+      )
+    }
+    <div class="ph__row">
+      <div class="ph__copy">
+        {tag && <p class="tag ph__tag">{tag}</p>}
+        <h1 class="h-1 ph__h">{title}</h1>
+        {lede && <p class="lede ph__lede">{lede}</p>}
+        <slot />
+      </div>
+      {meta && <p class="label ph__meta">{meta}</p>}
+      <slot name="aside" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .ph {
+    position: relative;
+    isolation: isolate;
+    padding-top: calc(var(--header-h) + var(--util-h));
+    overflow: hidden;
+  }
+  .ph__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .ph__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ph__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(0deg, rgba(11, 13, 14, 0.96) 0%, rgba(11, 13, 14, 0.55) 55%, rgba(11, 13, 14, 0.62) 100%),
+      linear-gradient(90deg, rgba(11, 13, 14, 0.6), rgba(11, 13, 14, 0) 70%);
+  }
+  .ph__in {
+    padding-block: clamp(28px, 4vw, 56px) clamp(32px, 4.5vw, 64px);
+  }
+  .ph--l .ph__in {
+    padding-top: clamp(80px, 13vw, 220px);
+  }
+  .ph--m.ph--img .ph__in {
+    padding-top: clamp(64px, 9vw, 150px);
+  }
+  .ph__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--c-on-dark-3);
+    margin-bottom: clamp(24px, 3.5vw, 52px);
+  }
+  .ph__crumbs a:hover {
+    color: var(--c-orange);
+  }
+  .ph__crumbs [aria-current] {
+    color: var(--c-on-dark-2);
+  }
+  .ph__row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    flex-wrap: wrap;
+  }
+  .ph__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .ph__h {
+    max-width: 20ch;
+  }
+  .ph--s .ph__h {
+    font-size: var(--fs-display-3);
+    max-width: 26ch;
+  }
+  .ph__lede {
+    max-width: 56ch;
+    color: var(--c-on-dark-2);
+  }
+  .ph__meta {
+    color: var(--c-on-dark-2);
+    padding-bottom: 6px;
+  }
+  @media (max-width: 760px) {
+    .ph {
+      padding-top: var(--header-h);
+    }
+  }
+</style>

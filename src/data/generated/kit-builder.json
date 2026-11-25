@@ -1,0 +1,1989 @@
+{
+ "sectors": [
+  "Construction & Civil",
+  "Energy & Renewables",
+  "Facilities & Operations",
+  "Datacentres & Electrical Contractors",
+  "Haulage, Transport & ADR"
+ ],
+ "kits": [
+  {
+   "type": "site",
+   "disabled": false,
+   "name": "Site Compliance Kit",
+   "note": ""
+  },
+  {
+   "type": "employee",
+   "disabled": false,
+   "name": "New Employee Kit",
+   "note": ""
+  },
+  {
+   "type": "vehicle",
+   "disabled": false,
+   "name": "Vehicle Safety Kit",
+   "note": ""
+  },
+  {
+   "type": "",
+   "disabled": true,
+   "name": "Replenishment Kit",
+   "note": "Coming Soon"
+  },
+  {
+   "type": "rental",
+   "disabled": false,
+   "name": "Rental Equipment",
+   "note": ""
+  }
+ ],
+ "sections": [
+  {
+   "id": "suggested",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "Suggested New Employee Kits",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Suggested New Employee Kit — Basic",
+       "hint": "Per person — includes essential PPE for general site access",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Suggested New Employee Kit — Premium",
+       "hint": "Per person — full PPE, workwear and safety equipment",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "Head & Eye Protection",
+   "groups": [
+    {
+     "heading": "Helmets",
+     "note": "",
+     "rows": [
+      {
+       "name": "Safety Helmet — Standard",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Helmet — Wheel Adjust",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Helmet — Premium Kask",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Eye Protection",
+     "note": "",
+     "rows": [
+      {
+       "name": "Safety Glasses — Standard",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Glasses — Mid Range",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Glasses — Premium",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Goggles — Standard",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Face Shield",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hand",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "Hand Protection",
+   "groups": [
+    {
+     "heading": "PPE Gloves",
+     "note": "",
+     "rows": [
+      {
+       "name": "Nitrile Gloves — Standard 100pk",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Nitrile Gloves — Heavy Duty",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Chemical Resistant Gloves",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Cut Resistant Gloves",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Welding Gauntlets",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "TIG Gloves",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "PU Gloves",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "General Workwear Gloves",
+     "note": "",
+     "rows": [
+      {
+       "name": "General Work Gloves",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Latex Gloves",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Thermal / Winter Work Gloves",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "resp",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "Respiratory & Hearing",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "FFP2 Disposable Respirator",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "FFP3 Disposable Respirator",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Ear Plugs — Moldex",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Ear Defenders — Standard",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Ear Defenders — Premium Moldex M5",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hivis",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "Hi-Vis Clothing",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Hi-Vis Vest",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Hi-Vis T-Shirt",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Hi-Vis Jacket",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Hi-Vis Combat Trousers",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Waterproof Rain Suit",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arc",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "ARC Flash & FR Workwear",
+   "groups": [
+    {
+     "heading": "",
+     "note": "ARC flash garments are rated by cal/cm². Correct specification depends on your site risk assessment. Our team will confirm the required rating when processing your quote.",
+     "rows": [
+      {
+       "name": "ARC Flash Coverall",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ARC Flash Jacket",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ARC Flash Trousers",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "FR Hi-Vis Jacket",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "FR Hi-Vis Trousers",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "FR Baselayer",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "workwear",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "General Workwear",
+   "groups": [
+    {
+     "heading": "",
+     "note": "ℹ️ Embroidery and printing services available — branding discussed at quote.",
+     "rows": [
+      {
+       "name": "Polo Shirt — Short Sleeve",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Polo Shirt — Long Sleeve",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Sweatshirt",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Hoodie / Hooded Sweatshirt",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Fleece Jacket",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Softshell Jacket",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Work Trousers / Cargo Trousers",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Navy Boiler Suit",
+       "hint": "",
+       "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "PPE Storage Bag",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "footwear",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "Footwear",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Safety Boots — Lightweight",
+       "hint": "",
+       "sizes": [
+        "UK 4",
+        "UK 5",
+        "UK 6",
+        "UK 7",
+        "UK 8",
+        "UK 9",
+        "UK 10",
+        "UK 11",
+        "UK 12",
+        "UK 13"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Boots — Standard",
+       "hint": "",
+       "sizes": [
+        "UK 4",
+        "UK 5",
+        "UK 6",
+        "UK 7",
+        "UK 8",
+        "UK 9",
+        "UK 10",
+        "UK 11",
+        "UK 12",
+        "UK 13"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Boots — Waterproof",
+       "hint": "",
+       "sizes": [
+        "UK 4",
+        "UK 5",
+        "UK 6",
+        "UK 7",
+        "UK 8",
+        "UK 9",
+        "UK 10",
+        "UK 11",
+        "UK 12",
+        "UK 13"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Safety Wellingtons",
+       "hint": "",
+       "sizes": [
+        "UK 4",
+        "UK 5",
+        "UK 6",
+        "UK 7",
+        "UK 8",
+        "UK 9",
+        "UK 10",
+        "UK 11",
+        "UK 12",
+        "UK 13"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wah",
+   "kitTypes": [
+    "employee"
+   ],
+   "title": "Working at Height",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Full Body Harness",
+       "hint": "Petzl / Skylotec available",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Fall Arrest Lanyard — Single Leg",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Fall Arrest Lanyard — Twin Leg (Y)",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Work Positioning Lanyard",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Inertia Reel / Self-Retracting Lifeline",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Anchor Sling",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Karabiner / Connector",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Helmet with Chin Strap (WAH Rated)",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Equipment Bag",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "firstaid",
+   "kitTypes": [
+    "site",
+    "employee"
+   ],
+   "title": "First Aid & Emergency",
+   "groups": [
+    {
+     "heading": "HSE First Aid Kits",
+     "note": "",
+     "rows": [
+      {
+       "name": "10 Person HSE First Aid Kit",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "20 Person HSE First Aid Kit",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "50 Person HSE First Aid Kit",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Eyewash",
+     "note": "",
+     "rows": [
+      {
+       "name": "Eyewash Station Wall Mounted",
+       "hint": "500ml bottle",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Eyewash Station Wall Mounted",
+       "hint": "20ml tubes",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Burns & Trauma",
+     "note": "",
+     "rows": [
+      {
+       "name": "Burns Kit — Small",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Burns Kit — Large",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Advanced Trauma Kit",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Emergency Equipment",
+     "note": "",
+     "rows": [
+      {
+       "name": "Defibrillator (AED)",
+       "hint": "",
+       "sizes": [],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Rescue Stretcher",
+       "hint": "",
+       "sizes": [],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "kitTypes": [
+    "site"
+   ],
+   "title": "Fire Safety",
+   "groups": [
+    {
+     "heading": "Extinguishers",
+     "note": "",
+     "rows": [
+      {
+       "name": "CO2 Extinguisher",
+       "hint": "",
+       "sizes": [
+        "2kg",
+        "5kg"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Powder Extinguisher",
+       "hint": "",
+       "sizes": [
+        "3kg",
+        "6kg",
+        "9kg"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Foam Extinguisher",
+       "hint": "",
+       "sizes": [
+        "3L",
+        "6L",
+        "9L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Water Extinguisher",
+       "hint": "",
+       "sizes": [
+        "3L",
+        "6L",
+        "9L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Fire Blankets",
+     "note": "",
+     "rows": [
+      {
+       "name": "Fire Blanket",
+       "hint": "",
+       "sizes": [
+        "1m × 1m",
+        "1.2m × 1.2m",
+        "1.2m × 1.8m"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Stands & Signage",
+     "note": "",
+     "rows": [
+      {
+       "name": "Fire Signage Pack",
+       "hint": "Discussed at quote",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Single Extinguisher Stand",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Double Extinguisher Stand",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spill",
+   "kitTypes": [
+    "site"
+   ],
+   "title": "Spill Containment",
+   "groups": [
+    {
+     "heading": "Spill Kits",
+     "note": "",
+     "rows": [
+      {
+       "name": "Oil & Fuel Spill Kit",
+       "hint": "",
+       "sizes": [
+        "10L",
+        "15L",
+        "20L",
+        "30L",
+        "50L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Chemical Spill Kit",
+       "hint": "",
+       "sizes": [
+        "10L",
+        "15L",
+        "20L",
+        "30L",
+        "50L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Maintenance Spill Kit",
+       "hint": "",
+       "sizes": [
+        "10L",
+        "15L",
+        "20L",
+        "30L",
+        "50L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Spill Bins",
+     "note": "",
+     "rows": [
+      {
+       "name": "Oil Spill Bin",
+       "hint": "",
+       "sizes": [
+        "120L",
+        "240L",
+        "360L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Chemical Spill Bin",
+       "hint": "",
+       "sizes": [
+        "120L",
+        "240L",
+        "360L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Plant Nappies",
+     "note": "",
+     "rows": [
+      {
+       "name": "Plant Nappy",
+       "hint": "",
+       "sizes": [
+        "500×685mm",
+        "1000×685mm",
+        "2000×1370mm"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Plant Nappy Liner",
+       "hint": "",
+       "sizes": [
+        "500×685mm",
+        "1000×685mm",
+        "2000×1370mm"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    },
+    {
+     "heading": "Spill Pallets",
+     "note": "",
+     "rows": [
+      {
+       "name": "Spill Pallet",
+       "hint": "",
+       "sizes": [
+        "1 Drum",
+        "2 Drum",
+        "4 Drum"
+       ],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "workplace",
+   "kitTypes": [
+    "site"
+   ],
+   "title": "Workplace Safety",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Safety Signage Pack",
+       "hint": "Customer specific — discussed at quote",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Rescue Kits",
+       "hint": "",
+       "sizes": [],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Temporary Fencing",
+       "hint": "",
+       "sizes": [],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Traffic Cones — Set of 5",
+       "hint": "",
+       "sizes": [],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Traffic Barriers",
+       "hint": "",
+       "sizes": [],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Ground Protection Mats",
+       "hint": "",
+       "sizes": [],
+       "rental": true,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stdvehicle",
+   "kitTypes": [
+    "vehicle"
+   ],
+   "title": "Standard Vehicle Safety Kit",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Suggested Standard Vehicle Compliance Kit",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Warning Triangles ×2",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Wheel Chock",
+       "hint": "",
+       "sizes": [
+        "Small",
+        "Large"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Hi-Vis Vest — Vehicle",
+       "hint": "",
+       "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Standard Nitrile Gloves",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "First Aid Kit — 10 Person",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Fire Extinguisher — Vehicle",
+       "hint": "",
+       "sizes": [
+        "1kg Powder",
+        "2kg Powder"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Fire Blanket 1.1m × 1.1m",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "10L Oil Spill Kit",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Torch & Batteries",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adr",
+   "kitTypes": [
+    "vehicle"
+   ],
+   "title": "ADR Vehicle Kits",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "ADR Kit — Class 1 Explosives",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Class 2 Gases",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Class 3 Flammable Liquids",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Class 4 Flammable Solids",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Class 5 Oxidising Substances",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Class 6 Toxic Substances",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Class 8 Corrosives",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Full Compliance LGV",
+       "hint": "",
+       "sizes": [
+        "3.5T",
+        "7.5T"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Kit — Full Compliance HGV",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Fuel & Oil Distribution Kit",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "adrcon",
+   "kitTypes": [
+    "vehicle"
+   ],
+   "title": "ADR Consumables & Accessories",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "ADR Instructions — English",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "ADR Storage Box",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Wheel Chock",
+       "hint": "",
+       "sizes": [
+        "Small",
+        "Large"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Warning Triangles ×2",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Torch & Batteries — ATEX Rated",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Spill Kit — ADR Vehicle",
+       "hint": "",
+       "sizes": [
+        "10L",
+        "20L",
+        "30L"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rescue",
+   "kitTypes": [
+    "rental"
+   ],
+   "title": "Rescue & Emergency",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Defibrillator AED — Cardiac Science Powerheart G5",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Roll Up Rescue Stretcher with Lifting Points",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Rescue Basket Stretcher with Slings & Straps",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Rigid Spine Board with Neck Support",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "offshore",
+   "kitTypes": [
+    "rental"
+   ],
+   "title": "Offshore Wind",
+   "groups": [
+    {
+     "heading": "",
+     "note": "Offshore rental kits are subject to project specification. Our team will confirm exact requirements at quote.",
+     "rows": [
+      {
+       "name": "Full Offshore Wind Kit (all items below)",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "offshore",
+       "member": ""
+      },
+      {
+       "name": "Ortieb 112L Kit Bag",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Ursuit RDS WE Immersion Suit",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "WinTech AIS PRO 275N Life Jacket",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Ocean Signal M100 PLB",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Skylotec Ignite Proton Harness",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Petzl Volt Wind Harness",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Skylotec Sky Safe Pro Flex Y Fall Arrest Lanyard",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Skylotec Ergogrip SK16 1.8m Work Positioning Lanyard",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "FROG Connector",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Petzl William TL Carabiner",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Required Fall Prevention Slider",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "onshore",
+   "kitTypes": [
+    "rental"
+   ],
+   "title": "Onshore Wind",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Full Onshore Wind Kit (all items below)",
+       "hint": "",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "onshore",
+       "member": ""
+      },
+      {
+       "name": "Overboard 60L Kit Bag",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Skylotec Ignite Proton Harness XS-M",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Petzl Volt Wind Harness",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Skylotec Sky Safe Pro Flex Y Fall Arrest Lanyard",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Skylotec Ergogrip SK16 1.8m Work Positioning Lanyard",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Petzl William TL Carabiner",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Skylotec Claw — 001",
+       "hint": "Per week — example spec",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Petzl Vertex Helmet",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sitesafety",
+   "kitTypes": [
+    "rental"
+   ],
+   "title": "Site Safety",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Combisafe Loading System",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Spill Pallet",
+       "hint": "Per week",
+       "sizes": [
+        "1 Drum",
+        "2 Drum",
+        "4 Drum"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Podium Ladder — Aluminium",
+       "hint": "Per week",
+       "sizes": [
+        "1.7m",
+        "1.95m",
+        "2.55m"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Podium Ladder — Fibreglass",
+       "hint": "Per week",
+       "sizes": [
+        "1.7m",
+        "2.13m",
+        "2.55m"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Ground Protection Mats",
+       "hint": "Per week",
+       "sizes": [
+        "Medium",
+        "Heavy"
+       ],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Steel Road Plates",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "traffic",
+   "kitTypes": [
+    "rental"
+   ],
+   "title": "Traffic Management",
+   "groups": [
+    {
+     "heading": "",
+     "note": "",
+     "rows": [
+      {
+       "name": "Traffic Cones — Set of 5",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Traffic Barriers",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Pedestrian Barriers",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Temporary Fencing Panels",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      },
+      {
+       "name": "Speed Bumps & Ramps",
+       "hint": "Per week",
+       "sizes": [],
+       "rental": false,
+       "selectAll": "",
+       "member": ""
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "formAction": "https://formspree.io/f/mwvykqew",
+ "fields": [
+  "_subject",
+  "Sector",
+  "Kit Type",
+  "Product Selections",
+  "Name",
+  "Company",
+  "Email",
+  "Phone",
+  "Delivery Address",
+  "Postcode",
+  "Notes"
+ ]
+}

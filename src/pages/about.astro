@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import EnquiryBand from '../components/site/EnquiryBand.astro';
+import Icon from '../components/site/Icon.astro';
+import { about, home } from '../data/site';
+---
+
+<Base title="About us – HAZPREV Safety" description={about.body[0]}>
+  <PageHero tag={about.title} title={about.heading} image="/media/offshore-turbines.jpg" crumbs={[{ label: about.title }]} size="l" />
+
+  <section class="section on-paper">
+    <div class="wrap au__in">
+      <p class="h-2 au__lead" data-reveal>{about.body[0]}</p>
+      <div class="au__side">
+        <p class="lede muted" data-reveal>{about.body[1]}</p>
+        <p class="muted" data-reveal>{about.body[2]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark">
+    <div class="wrap">
+      <header class="au__gh">
+        <p class="tag" data-reveal>{about.goalsHeading}</p>
+        <p class="numeral au__years" data-reveal>{about.years}<span>years in the industry</span></p>
+      </header>
+      <ol class="au__goals" data-reveal-group>
+        {
+          about.goals.map((g, i) => (
+            <li data-reveal>
+              <span class="label">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="h-3">{g.title}</h2>
+              <p class="muted">{g.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-white">
+    <div class="wrap au__loc">
+      <div class="frame ticks au__loc-img" data-reveal><img class="graded" src="/media/turbine-dusk.jpg" alt="Wind turbines at dusk" width="1920" height="1080" loading="lazy" decoding="async" /></div>
+      <div class="au__loc-copy">
+        <p class="tag" data-reveal><Icon name="pin" size={14} />Dundee, Scotland</p>
+        <p class="statement" data-reveal>{about.location}</p>
+        <ul class="au__ind" data-reveal>
+          {home.industries.map((i) => <li class="chip">{i}</li>)}
+        </ul>
+        <a class="btn btn--dark" href="/contact" data-reveal>{about.cta} <span class="btn__ico"><Icon name="arrow" /></span></a>
+      </div>
+    </div>
+  </section>
+  <EnquiryBand />
+</Base>
+
+<style>
+  .au__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 110px);
+    align-items: start;
+  }
+  .au__lead {
+    line-height: 1.08;
+    max-width: 26ch;
+  }
+  .au__side {
+    display: grid;
+    gap: 20px;
+  }
+  .au__gh {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: clamp(24px, 3vw, 44px);
+    border-bottom: 1px solid var(--c-line-dark);
+  }
+  .au__years {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    color: var(--c-orange);
+  }
+  .au__years span {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-on-dark-2);
+  }
+  .au__goals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .au__goals li {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    padding: 28px 28px 0 0;
+  }
+  .au__goals li + li {
+    padding-left: 28px;
+    border-left: 1px solid var(--c-line-dark);
+  }
+  .au__goals .label {
+    color: var(--c-orange);
+  }
+  .au__loc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 5.5vw, 100px);
+    align-items: center;
+  }
+  .au__loc-img {
+    aspect-ratio: 4 / 3;
+  }
+  .au__loc-copy {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .au__ind {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  @media (max-width: 900px) {
+    .au__in,
+    .au__goals,
+    .au__loc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .au__goals li + li {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--c-line-dark);
+      margin-top: 28px;
+    }
+  }
+</style>

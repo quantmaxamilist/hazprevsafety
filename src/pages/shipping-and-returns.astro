@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import EnquiryBand from '../components/site/EnquiryBand.astro';
+import Icon from '../components/site/Icon.astro';
+import { shipping } from '../data/site';
+---
+
+<Base title="Shipping and Returns – HAZPREV Safety" description={shipping.body[0]}>
+  <PageHero tag={shipping.title} title={shipping.heading} crumbs={[{ label: shipping.title }]} />
+  <section class="section on-paper">
+    <div class="wrap sr">
+      <div class="sr__copy">
+        <p class="statement" data-reveal>{shipping.body[0]}</p>
+        <p class="lede muted" data-reveal>{shipping.body[1]}</p>
+        <p class="muted" data-reveal>{shipping.outro}</p>
+        <a class="btn btn--dark" href="/contact" data-reveal>{shipping.cta} <span class="btn__ico"><Icon name="arrow" /></span></a>
+      </div>
+      <ol class="sr__points" data-reveal-group>
+        {
+          shipping.points.map((p) => {
+            const [head, ...rest] = p.split(': ');
+            return (
+              <li data-reveal>
+                <span class="h-3">{head}</span>
+                <span class="muted">{rest.join(': ')}</span>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+  <EnquiryBand />
+</Base>
+
+<style>
+  .sr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 110px);
+    align-items: start;
+  }
+  .sr__copy {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .sr__points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--c-ink);
+  }
+  .sr__points li {
+    display: grid;
+    gap: 10px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--c-line-strong);
+  }
+  @media (max-width: 900px) {
+    .sr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

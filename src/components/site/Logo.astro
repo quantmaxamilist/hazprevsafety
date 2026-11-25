@@ -1,0 +1,87 @@
+---
+// The HAZPREV Safety logo, redrawn as vector from the client's own logo file (the original is a
+// 600×100 PNG, too small to use large). Mark: two slanted pillars and the orange swoosh, traced
+// from the file. Wordmark: set in League Spartan Bold, the face the original is drawn in.
+// `tone="light"` is the logo as supplied (charcoal on white); `tone="dark"` swaps the pillars
+// and wordmark to white for dark backgrounds.
+interface Props {
+  tone?: 'dark' | 'light';
+  markOnly?: boolean;
+  class?: string;
+}
+const { tone = 'dark', markOnly = false, class: cls } = Astro.props;
+---
+
+<span class:list={['logo', `logo--${tone}`, cls]}>
+  {
+    !markOnly && (
+      <span class="logo__word" aria-hidden="true">
+        <span class="logo__w1">HAZPREV</span>
+        <span class="logo__w2">SAFETY</span>
+      </span>
+    )
+  }
+  <svg class="logo__mark" viewBox="120 20 660 680" aria-hidden="true" focusable="false">
+    <path class="logo__pillar" d="M140 290 237 207v221l-97 79z" />
+    <path class="logo__pillar" d="M402 118 499 35v260l-97 35z" />
+    <path class="logo__pillar" d="M402 440 499 392v220l-97 75z" />
+    <path class="logo__shade" d="M402 440 499 392v33l-97 46z" />
+    <path class="logo__swoosh" d="M140 550C290 408 520 290 768 275v17C570 312 330 440 140 685z" />
+  </svg>
+  <span class="visually-hidden">HAZPREV Safety</span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+    font-size: 21px;
+    line-height: 1;
+    color: var(--c-on-dark);
+  }
+  .logo--light {
+    color: #000;
+  }
+  .logo__word {
+    display: grid;
+    justify-items: end;
+    font-family: var(--font-logo);
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .logo__w1 {
+    font-size: 1em;
+    letter-spacing: 0.115em;
+    margin-right: -0.115em;
+  }
+  .logo__w2 {
+    font-size: 0.8em;
+    letter-spacing: 0.075em;
+    margin-right: 0.72em;
+    margin-top: -0.02em;
+  }
+  .logo__mark {
+    height: 2.15em;
+    width: auto;
+    flex: none;
+    margin-top: -0.2em;
+  }
+  .logo__pillar {
+    fill: currentColor;
+  }
+  .logo--light .logo__pillar {
+    fill: var(--c-charcoal);
+  }
+  .logo__shade {
+    fill: #000;
+    opacity: 0.55;
+  }
+  .logo--dark .logo__shade {
+    opacity: 0.28;
+  }
+  .logo__swoosh {
+    fill: var(--c-orange);
+  }
+</style>

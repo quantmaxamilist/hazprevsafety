@@ -1,0 +1,467 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnquiryBand from '../../components/site/EnquiryBand.astro';
+import ProductCard from '../../components/shop/ProductCard.astro';
+import Icon from '../../components/site/Icon.astro';
+import { products, collectionOf, productsIn, gbp, priceLabel, isQuoteOnly, img, srcset, specChips } from '../../lib/catalog';
+import { company, shipping } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { handle: p.handle }, props: { p } }));
+}
+const { p } = Astro.props;
+const range = collectionOf(p);
+const quoteOnly = isQuoteOnly(p);
+const multi = p.variants.length > 1;
+const first = p.variants.find((v) => v.available) || p.variants[0];
+const related = range
+  ? productsIn(range)
+      .filter((x) => x.handle !== p.handle)
+      .sort((a, b) => Number(b.images.length > 0) - Number(a.images.length > 0))
+      .slice(0, 4)
+  : [];
+const chips = specChips(p);
+const site = Astro.site!;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.title,
+  description: p.summary,
+  image: p.images.map((i) => i.src),
+  sku: first.sku || undefined,
+  brand: { '@type': 'Brand', name: p.vendor },
+  offers: quoteOnly
+    ? undefined
+    : {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'GBP',
+        lowPrice: p.priceMin.toFixed(2),
+        highPrice: p.priceMax.toFixed(2),
+        offerCount: p.variants.length,
+        availability: p.variants.some((v) => v.available) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        url: new URL(`/products/${p.handle}`, site).href,
+      },
+};
+---
+
+<Base title={`${p.title} – HAZPREV Safety`} description={p.summary || p.title} image={p.images[0] ? img(p.images[0].src, 1200) : undefined} schema={schema} header="solid">
+  <section class="pd on-paper">
+    <div class="wrap">
+      <nav class="pd__crumbs label" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/collections">Safety Products</a>
+        {range && <><span aria-hidden="true">/</span><a href={`/collections/${range.handle}`}>{range.navTitle}</a></>}
+      </nav>
+
+      <div class="pd__grid">
+        <div class="pd__gallery" data-gallery>
+          <div class="pd__main">
+            {
+              p.images.length ? (
+                <img
+                  src={img(p.images[0].src, 900)}
+                  srcset={srcset(p.images[0].src, [480, 720, 900, 1200, 1600], p.images[0].w)}
+                  sizes="(min-width: 1000px) 46vw, 92vw"
+                  width={p.images[0].w}
+                  height={p.images[0].h}
+                  alt={p.title}
+                  fetchpriority="high"
+                  data-gallery-main
+                />
+              ) : (
+                <span class="pd__ph"><Icon name={range?.handle || 'kit-rental'} size={72} /><span class="label">Photo to follow</span></span>
+              )
+            }
+            {chips.length > 0 && <span class="pd__chips">{chips.map((c) => <span class="chip">{c}</span>)}</span>}
+          </div>
+          {
+            p.images.length > 1 && (
+              <div class="pd__thumbs">
+                {p.images.map((im, i) => (
+                  <button type="button" class:list={['pd__thumb', i === 0 && 'is-on']} data-gallery-thumb data-src={img(im.src, 900)} data-srcset={srcset(im.src, [480, 720, 900, 1200, 1600], im.w)} aria-label={`Photo ${i + 1} of ${p.images.length}`}>
+                    <img src={img(im.src, 160)} alt="" width="160" height="160" loading="lazy" decoding="async" />
+                  </button>
+                ))}
+              </div>
+            )
+          }
+        </div>
+
+        <div class="pd__buy" data-buy>
+          {range && <a class="tag pd__range" href={`/collections/${range.handle}`}>{range.navTitle}</a>}
+          <h1 class="pd__h">{p.title}</h1>
+          <p class="pd__price" data-price-out>{multi && !quoteOnly ? gbp(first.price) : priceLabel(p)}</p>
+          <dl class="pd__meta">
+            {first.sku && <div><dt class="label">SKU</dt><dd data-sku-out>{first.sku}</dd></div>}
+            <div><dt class="label">Brand</dt><dd>{p.vendor}</dd></div>
+          </dl>
+
+          {
+            multi && (
+              <fieldset class="pd__variants">
+                <legend class="label">Option</legend>
+                {p.variants.map((v) => (
+                  <label class="pd__variant">
+                    <input type="radio" name="variant" data-variant data-id={v.id} data-price={v.price} data-vtitle={v.title} data-sku={v.sku} checked={v.id === first.id} disabled={!v.available} />
+                    <span class="pd__variant-t">{v.title}</span>
+                    <span class="pd__variant-p">{gbp(v.price)}</span>
+                  </label>
+                ))}
+              </fieldset>
+            )
+          }
+
+          {
+            quoteOnly ? (
+              <div class="pd__actions">
+                <a class="btn btn--full" href={`/contact?product=${encodeURIComponent(p.title)}`}>Contact Us <span class="btn__ico"><Icon name="arrow" /></span></a>
+              </div>
+            ) : (
+              <div class="pd__actions">
+                <span class="qty qty--l" data-qty>
+                  <button type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button>
+                  <input type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="Quantity" data-qty-input />
+                  <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+                </span>
+                <button class="btn pd__add" type="button" data-add data-id={first.id} data-price={first.price} data-vtitle={first.title} data-handle={p.handle} data-title={p.title} data-image={p.images[0]?.src || ''} disabled={!first.available}>
+                  {first.available ? 'Add to cart' : 'Sold out'} <span class="btn__ico"><Icon name="arrow" /></span>
+                </button>
+              </div>
+            )
+          }
+
+          <ul class="pd__assure">
+            <li><Icon name="check" size={17} />{shipping.points[0]}</li>
+            <li><Icon name="clock" size={17} />{company.hoursLabel}: {company.hours}</li>
+            <li><Icon name="phone" size={17} /><a href={company.phoneHref}>{company.phoneDisplay}</a></li>
+          </ul>
+          <a class="pd__kit" href="/kit-builder">
+            <span><span class="label">HAZPREV Kit Builder</span><span class="pd__kit-t">We'll help you build the right compliance kit for your sector.</span></span>
+            <Icon name="arrow" size={20} />
+          </a>
+        </div>
+      </div>
+
+      {
+        p.html && (
+          <div class="pd__desc">
+            <h2 class="label pd__desc-h">Description</h2>
+            <div class="prose" set:html={p.html} />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="section--s on-white">
+        <div class="wrap">
+          <header class="pd__rel-h">
+            <h2 class="h-2">{range!.navTitle}</h2>
+            <a class="link-arrow" href={`/collections/${range!.handle}`}>Shop our range <Icon name="arrow" /></a>
+          </header>
+          <div class="pd__rel">{related.map((r) => <ProductCard product={r} sizes="(min-width: 1100px) 23vw, 46vw" />)}</div>
+        </div>
+      </section>
+    )
+  }
+  <EnquiryBand />
+</Base>
+
+<script>
+  // gallery thumbnails
+  const main = document.querySelector<HTMLImageElement>('[data-gallery-main]');
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')];
+  thumbs.forEach((t) =>
+    t.addEventListener('click', () => {
+      if (!main) return;
+      main.srcset = t.dataset.srcset || '';
+      main.src = t.dataset.src || '';
+      thumbs.forEach((x) => x.classList.toggle('is-on', x === t));
+    }),
+  );
+  // variant choice updates the price and SKU shown
+  const gbp = (n: number) => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.querySelectorAll<HTMLInputElement>('input[data-variant]').forEach((r) =>
+    r.addEventListener('change', () => {
+      const price = document.querySelector('[data-price-out]');
+      const sku = document.querySelector('[data-sku-out]');
+      if (price) price.textContent = gbp(Number(r.dataset.price));
+      if (sku && r.dataset.sku) sku.textContent = r.dataset.sku;
+    }),
+  );
+</script>
+
+<style>
+  .pd {
+    padding-top: calc(var(--header-h) + var(--util-h) + clamp(18px, 2.5vw, 36px));
+    padding-bottom: var(--section-s);
+  }
+  .pd__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--c-text-3);
+    margin-bottom: clamp(18px, 2.4vw, 32px);
+  }
+  .pd__crumbs a:hover {
+    color: var(--c-orange-deep);
+  }
+  .pd__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(24px, 4.5vw, 80px);
+    align-items: start;
+  }
+  .pd__gallery {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    display: grid;
+    gap: 10px;
+  }
+  .pd__main {
+    position: relative;
+    aspect-ratio: 1;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+    overflow: hidden;
+  }
+  .pd__main img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 7%;
+  }
+  .pd__ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    color: var(--c-text-3);
+    background: repeating-linear-gradient(-45deg, var(--c-paper) 0 14px, var(--c-paper-2) 14px 15px);
+  }
+  .pd__chips {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    display: flex;
+    gap: 6px;
+  }
+  .pd__chips .chip {
+    background: var(--c-white);
+  }
+  .pd__thumbs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pd__thumb {
+    aspect-ratio: 1;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+    overflow: hidden;
+    transition: border-color var(--d-1) ease;
+  }
+  .pd__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10%;
+  }
+  .pd__thumb.is-on,
+  .pd__thumb:hover {
+    border-color: var(--c-ink);
+  }
+  .pd__buy {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  .pd__range {
+    color: var(--c-text-2);
+    justify-self: start;
+  }
+  .pd__h {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 110;
+    font-size: clamp(1.5rem, 1rem + 1.5vw, 2.375rem);
+    line-height: 1.06;
+    letter-spacing: -0.024em;
+    text-wrap: balance;
+  }
+  .pd__price {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' 112;
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .pd__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 36px;
+    padding: 14px 0;
+    border-block: 1px solid var(--c-line-strong);
+    margin: 0;
+  }
+  .pd__meta div {
+    display: grid;
+    gap: 4px;
+  }
+  .pd__meta dt {
+    color: var(--c-text-3);
+  }
+  .pd__meta dd {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .pd__variants {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .pd__variants legend {
+    color: var(--c-text-3);
+    margin-bottom: 8px;
+  }
+  .pd__variant {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+    cursor: pointer;
+    font-size: 0.9375rem;
+    transition: border-color var(--d-1) ease;
+  }
+  .pd__variant:has(input:checked) {
+    border-color: var(--c-ink);
+    box-shadow: inset 0 0 0 1px var(--c-ink);
+  }
+  .pd__variant input {
+    accent-color: var(--c-ink);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  .pd__variant-p {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .pd__actions {
+    display: flex;
+    gap: 10px;
+  }
+  .pd__add {
+    flex: 1;
+    min-height: 52px;
+  }
+  .pd__assure {
+    display: grid;
+    gap: 9px;
+    font-size: 0.875rem;
+    color: var(--c-text-2);
+  }
+  .pd__assure li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+  }
+  .pd__assure :global(svg) {
+    color: var(--c-orange-deep);
+    margin-top: 2px;
+  }
+  .pd__assure a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .pd__kit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    border-radius: var(--r-1);
+    transition: background-color var(--d-1) ease;
+  }
+  .pd__kit .label {
+    display: block;
+    color: var(--c-orange);
+    margin-bottom: 6px;
+  }
+  .pd__kit-t {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .pd__kit:hover {
+    background: var(--c-ink-4);
+  }
+  .pd__desc {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(24px, 4.5vw, 80px);
+    margin-top: clamp(40px, 6vw, 88px);
+    padding-top: 28px;
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .pd__desc-h {
+    color: var(--c-text-3);
+  }
+  .pd__rel-h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .pd__rel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1000px) {
+    .pd__grid,
+    .pd__desc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pd__gallery {
+      position: static;
+    }
+    .pd__rel {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+  }
+  @media (max-width: 760px) {
+    .pd {
+      padding-top: calc(var(--header-h) + 16px);
+    }
+  }
+  @media (max-width: 380px) {
+    .pd__actions {
+      flex-wrap: wrap;
+    }
+    .pd__add {
+      flex-basis: 100%;
+    }
+  }
+</style>

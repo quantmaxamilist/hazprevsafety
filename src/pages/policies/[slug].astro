@@ -1,0 +1,80 @@
+---
+// The store's policy pages, carried over word for word at their old URLs.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import policies from '../../data/generated/policies.json';
+
+export function getStaticPaths() {
+  return Object.values(policies).map((p: any) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: { slug: string; title: string; h1: string; html: string } };
+const all = Object.values(policies) as { slug: string; h1: string }[];
+---
+
+<Base title={p.title}>
+  <PageHero tag="Policies" title={p.h1} crumbs={[{ label: p.h1 }]} size="s" />
+  <section class="section--s on-paper">
+    <div class="wrap po">
+      <nav class="po__nav" aria-label="Policies">
+        {all.map((x) => <a href={`/policies/${x.slug}`} aria-current={x.slug === p.slug ? 'page' : undefined}>{x.h1}</a>)}
+        <a href="/shipping-and-returns">Shipping and Returns</a>
+      </nav>
+      <div class="prose po__body" set:html={p.html} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .po {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 760px);
+    gap: clamp(28px, 7vw, 130px);
+    align-items: start;
+  }
+  .po__nav {
+    position: sticky;
+    top: calc(var(--header-h) + 28px);
+    display: grid;
+    border-top: 2px solid var(--c-ink);
+  }
+  .po__nav a {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--c-line);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--c-text-2);
+  }
+  .po__nav a:hover,
+  .po__nav a[aria-current='page'] {
+    color: var(--c-text);
+  }
+  .po__nav a[aria-current='page'] {
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--c-orange);
+    padding-left: 12px;
+  }
+  .po__body {
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+  .po__body :global(table) {
+    display: block;
+    overflow-x: auto;
+    font-size: 0.875rem;
+  }
+  .po__body :global(td),
+  .po__body :global(th) {
+    border: 1px solid var(--c-line-strong);
+    padding: 8px 10px;
+    vertical-align: top;
+    text-align: left;
+  }
+  @media (max-width: 900px) {
+    .po {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .po__nav {
+      position: static;
+    }
+  }
+</style>
