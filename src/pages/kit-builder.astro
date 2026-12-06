@@ -6,8 +6,18 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/site/Icon.astro';
 import { kitBuilder as t, company, forms } from '../data/site';
 import kb from '../data/generated/kit-builder.json';
+import { sectors } from '../data/brief';
 
-const sectorIcons = ['sector-construction', 'sector-energy', 'sector-facilities', 'sector-datacentres', 'sector-haulage'];
+const sectorIcons: Record<string, string> = {
+  'energy-renewables': 'sector-energy',
+  'construction-civil': 'sector-construction',
+  'data-centres-electrical': 'sector-datacentres',
+  'oil-gas': 'spill-containment-equipment',
+  'haulage-adr': 'sector-haulage',
+  'facilities-fm': 'sector-facilities',
+};
+// the "Replenishment Kit — Coming Soon" card is left out: the brief rules out Coming Soon items
+const kitTypes = kb.kits.filter((k) => !k.disabled);
 const kitIcons: Record<string, string> = { site: 'kit-site', employee: 'kit-employee', vehicle: 'kit-vehicle', rental: 'kit-rental', '': 'kit-replenishment' };
 const steps = ['Industry', 'Kit type', 'Build', 'Quote', 'Details'];
 const f = t.step5.fields;
@@ -36,10 +46,10 @@ const f = t.step5.fields;
         </div>
         <div class="kb__cards" role="radiogroup" aria-label={t.step1.title}>
           {
-            kb.sectors.map((s, i) => (
-              <button class="kbc" type="button" role="radio" aria-checked="false" data-sector={s}>
-                <span class="kbc__ico"><Icon name={sectorIcons[i]} size={30} /></span>
-                <span class="kbc__t">{s}</span>
+            sectors.map((s) => (
+              <button class="kbc" type="button" role="radio" aria-checked="false" data-sector={s.name}>
+                <span class="kbc__ico"><Icon name={sectorIcons[s.slug]} size={30} /></span>
+                <span class="kbc__t">{s.name}</span>
                 <span class="kbc__tick"><Icon name="check" size={16} /></span>
               </button>
             ))
@@ -57,9 +67,9 @@ const f = t.step5.fields;
           <h2 class="h-1">{t.step2.title}</h2>
           <p class="lede muted">{t.step2.sub}</p>
         </div>
-        <div class="kb__cards" role="radiogroup" aria-label={t.step2.title}>
+        <div class="kb__cards kb__cards--kits" role="radiogroup" aria-label={t.step2.title}>
           {
-            kb.kits.map((k) => (
+            kitTypes.map((k) => (
               <button class="kbc" type="button" role="radio" aria-checked="false" data-kit={k.type} data-kit-name={k.name} disabled={k.disabled}>
                 <span class="kbc__ico"><Icon name={kitIcons[k.type]} size={30} /></span>
                 <span class="kbc__t">{k.name}</span>
@@ -140,7 +150,7 @@ const f = t.step5.fields;
           <aside class="kb__side">
             <div class="kb__sum">
               <p class="label kb__sum-l">{t.step3.selected}</p>
-              <p class="kb__sum-n"><span class="numeral" data-item-count>0</span><span>{t.step3.added}</span></p>
+              <p class="kb__sum-n"><span class="kb__big" data-item-count>0</span><span>{t.step3.added}</span></p>
               <ul class="kb__sum-list" data-sum-list></ul>
               <button class="btn btn--full" type="button" data-view-quote>{t.step3.next} <span class="btn__ico"><Icon name="arrow" /></span></button>
               <p class="kb__sum-note">{t.step5.sub}</p>
@@ -214,7 +224,7 @@ const f = t.step5.fields;
             <p class="muted">{t.done.next}</p>
             <p class="muted">{t.done.urgent} <a href={company.phoneHref}>{t.done.urgentPhone}</a></p>
           </div>
-          <a class="btn btn--dark" href="/collections">Shop our range <span class="btn__ico"><Icon name="arrow" /></span></a>
+          <a class="btn btn--dark" href="/compliance-kits">Compliance Kits <span class="btn__ico"><Icon name="arrow" /></span></a>
         </div>
       </div>
 
@@ -237,7 +247,6 @@ const f = t.step5.fields;
 
 <style>
   .kb {
-    padding-top: calc(var(--header-h) + var(--util-h));
     min-height: 100vh;
   }
   .kb__head-in {
@@ -329,8 +338,11 @@ const f = t.step5.fields;
   }
   .kb__cards {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+  }
+  .kb__cards--kits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .kbc {
     position: relative;
@@ -549,7 +561,7 @@ const f = t.step5.fields;
   }
   .kb__side {
     position: sticky;
-    top: calc(var(--header-h) + 20px);
+    top: calc(var(--header-h) + 24px);
   }
   .kb__sum {
     display: grid;
@@ -568,7 +580,10 @@ const f = t.step5.fields;
     gap: 12px;
     color: var(--c-on-dark-2);
   }
-  .kb__sum-n .numeral {
+  .kb__sum-n .kb__big {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1;
     font-size: 4rem;
     color: var(--c-on-dark);
   }
@@ -775,9 +790,6 @@ const f = t.step5.fields;
     }
   }
   @media (max-width: 760px) {
-    .kb {
-      padding-top: var(--header-h);
-    }
     .kb__steps {
       grid-template-columns: repeat(5, minmax(0, 1fr));
       flex-basis: 100%;

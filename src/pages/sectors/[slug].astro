@@ -1,0 +1,361 @@
+---
+// Brief §7 — six sector pages, the site's most important SEO pages. Same structure for each:
+// dark hero with the sector's compliance challenge, the compliance requirements, 2–3 kits,
+// the products this sector's HSE managers need, a proof point, brand partners, Kit Builder strip.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import Icon from '../../components/site/Icon.astro';
+import KitCard from '../../components/kit/KitCard.astro';
+import KbItems from '../../components/kit/KbItems.astro';
+import ProductCard from '../../components/shop/ProductCard.astro';
+import BrandPills from '../../components/site/BrandPills.astro';
+import KitBuilderStrip from '../../components/kit/KitBuilderStrip.astro';
+import { sectors, kits, regs, capabilities, type Sector } from '../../data/brief';
+import { kbSection, productsInCategory, withPhotos } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return sectors.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Sector };
+const sectorKits = s.kits.map((slug) => kits.find((k) => k.slug === slug)!).filter(Boolean);
+const items = s.kbSections.flatMap((id) => kbSection(id).groups.flatMap((g) => g.rows)).filter((r) => !r.selectAll).slice(0, 10);
+const featured = withPhotos(s.collections.flatMap((h) => productsInCategory(h)))
+  .filter((p, i, a) => a.findIndex((x) => x.handle === p.handle) === i)
+  .slice(0, 8);
+const others = sectors.filter((x) => x.slug !== s.slug);
+const engineer = capabilities.find((c) => c.icon === 'wrench')!;
+const kbHref = `/kit-builder?sector=${encodeURIComponent(s.name)}`;
+const itemsTitle = s.slug === 'energy-renewables' ? 'Height safety for wind turbine work' : s.slug === 'data-centres-electrical' ? 'ARC flash & FR workwear' : kbSection(s.kbSections[0]).title;
+---
+
+<Base title={s.seoTitle} description={s.seoDescription} image={s.image}>
+  <PageHero tag={s.name} title={s.h1} lede={s.line} image={s.image} crumbs={[{ label: 'Sectors', href: '/sectors' }, { label: s.name }]}>
+    <div class="sp__acts">
+      <a class="btn" href={kbHref}><Icon name="bolt" size={18} />Build Your Compliance Kit</a>
+      <a class="btn btn--ghost" href={`/request-a-quote?sector=${s.slug}`}>Request a Quote <span class="btn__ico"><Icon name="arrow" /></span></a>
+    </div>
+  </PageHero>
+
+  <!-- compliance requirements -->
+  <section class="section on-white">
+    <div class="wrap sp__req">
+      <div>
+        <p class="tag" data-reveal>{s.regsFrom === 'brief' ? 'The compliance requirements' : 'Standards behind these kits'}</p>
+        <h2 class="h-2" data-reveal>{s.regsFrom === 'brief' ? `Regulations that apply on ${s.name.toLowerCase()} sites` : `The standards our ${s.name.toLowerCase()} kits are specified to`}</h2>
+      </div>
+      <ul class="sp__regs" data-reveal-group>
+        {
+          s.regs.map((r) => (
+            <li data-reveal>
+              <span class="badge">{regs[r].short}</span>
+              <span>{regs[r].name}</span>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        s.keyProducts && (
+          <div class="sp__key" data-reveal>
+            <p class="h-4">What we supply</p>
+            <ul>
+              {s.keyProducts.map((k) => (
+                <li>
+                  <Icon name="check" size={18} />
+                  {k}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    s.extra && (
+      <section class="section--s on-navy">
+        <div class="wrap sp__extra">
+          <div>
+            <p class="tag">Specialist</p>
+            <h2 class="h-2">{s.extra.title}</h2>
+            <p class="muted sp__extra-p">{engineer.body}</p>
+          </div>
+          <ul class="sp__extra-list">
+            {s.extra.points.map((p) => (
+              <li>
+                <Icon name="bolt" size={20} />
+                {p}
+              </li>
+            ))}
+          </ul>
+          <a class="btn" href={`/request-a-quote?sector=${s.slug}&topic=bess`}>
+            Talk to our engineer <span class="btn__ico"><Icon name="arrow" /></span>
+          </a>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- kits -->
+  <section class="section on-paper">
+    <div class="wrap">
+      <header class="sp__head">
+        <p class="tag" data-reveal>Compliance kits for {s.name}</p>
+        <h2 class="h-2" data-reveal>Pre-built kits, quoted within two hours</h2>
+      </header>
+      <ul class="sp__kits" data-reveal-group>{sectorKits.map((k) => <li data-reveal><KitCard kit={k} /></li>)}</ul>
+    </div>
+  </section>
+
+  <!-- products -->
+  <section class="section on-white">
+    <div class="wrap sp__prod">
+      <div class="sp__items">
+        <p class="tag">Relevant products</p>
+        <h2 class="h-2">{itemsTitle}</h2>
+        <KbItems items={items} kit={s.name} />
+      </div>
+      {
+        featured.length > 0 && (
+          <div class="sp__grid">
+            {featured.slice(0, 4).map((p) => (
+              <ProductCard product={p} sizes="(min-width: 1100px) 18vw, 46vw" />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- proof point -->
+  {
+    s.proof ? (
+      <section class="section--s on-dark">
+        <div class="wrap sp__proof">
+          <p class="sp__client">{s.proof.label}</p>
+          <p class="sp__proof-t">{s.proof.text}</p>
+          {s.proof.href && (
+            <a class="link-arrow" href={s.proof.href}>
+              Read the case study <Icon name="arrow" />
+            </a>
+          )}
+        </div>
+      </section>
+    ) : s.slug === 'data-centres-electrical' ? null : (
+      <section class="section--s on-dark">
+        <div class="wrap sp__proof">
+          <p class="sp__client">{engineer.title}</p>
+          <p class="sp__proof-t">{engineer.body}</p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- brands -->
+  <section class="section--s on-white sp__brands">
+    <div class="wrap">
+      <p class="tag">Brand partners</p>
+      <BrandPills brands={s.brands} />
+    </div>
+  </section>
+
+  <section class="section--s on-paper">
+    <div class="wrap">
+      <p class="tag sp__other-h">Other sectors</p>
+      <ul class="sp__others">
+        {others.map((o) => (
+          <li>
+            <a href={`/sectors/${o.slug}`}>
+              <img src={o.image} alt="" width="320" height="180" loading="lazy" decoding="async" />
+              <span>{o.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <KitBuilderStrip href={kbHref} />
+</Base>
+
+<style>
+  .sp__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .sp__req {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 24px clamp(28px, 5vw, 80px);
+    align-items: start;
+  }
+  .sp__req > div:first-child {
+    display: grid;
+    gap: 10px;
+  }
+  .sp__regs {
+    display: grid;
+    border-top: 2px solid var(--c-ink);
+  }
+  .sp__regs li {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--c-line);
+    font-weight: 600;
+  }
+  .sp__regs .badge {
+    justify-self: start;
+  }
+  .sp__key {
+    grid-column: 2;
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    background: var(--c-orange-tint);
+    border-left: 4px solid var(--c-orange);
+  }
+  .sp__key ul {
+    display: grid;
+    gap: 8px;
+  }
+  .sp__key li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    font-weight: 600;
+  }
+  .sp__key :global(svg) {
+    color: var(--c-orange-deep);
+    margin-top: 2px;
+  }
+  .sp__extra {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    gap: 20px 40px;
+    align-items: center;
+  }
+  .sp__extra-p {
+    margin-top: 10px;
+    max-width: 52ch;
+  }
+  .sp__extra-list {
+    display: grid;
+    gap: 10px;
+  }
+  .sp__extra-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+  .sp__extra-list :global(svg) {
+    color: var(--c-orange);
+  }
+  .sp__head {
+    display: grid;
+    gap: 8px;
+    margin-bottom: clamp(20px, 2.6vw, 32px);
+  }
+  .sp__kits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .sp__prod {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 28px clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+  .sp__items {
+    display: grid;
+    gap: 12px;
+  }
+  .sp__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .sp__proof {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    max-width: 900px;
+  }
+  .sp__client {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--c-orange);
+  }
+  .sp__proof-t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    line-height: 1.3;
+  }
+  .sp__brands .wrap {
+    display: grid;
+    gap: 14px;
+  }
+  .sp__other-h {
+    margin-bottom: 14px;
+  }
+  .sp__others {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .sp__others a {
+    display: grid;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+  .sp__others img {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--r-1);
+  }
+  .sp__others a:hover span {
+    color: var(--c-orange-deep);
+  }
+  @media (max-width: 1000px) {
+    .sp__req,
+    .sp__prod,
+    .sp__extra {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp__key {
+      grid-column: auto;
+    }
+    .sp__kits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sp__others {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .sp__kits {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp__others {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sp__regs li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+  }
+</style>

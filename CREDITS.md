@@ -31,6 +31,11 @@ Cut from six clips, in order:
 | `turbine-dusk.jpg` | https://www.pexels.com/video/35440558/ | Tom Schönmann |
 | `turbine-maintenance.jpg` | https://www.pexels.com/video/39917077/ | Clément Proust |
 | `offshore-turbines.jpg` | https://www.pexels.com/video/34742972/ | Pexels contributor 2148460223 |
+| `sector-data-centres.jpg` | https://www.pexels.com/photo/server-racks-on-data-center-4508751/ | Pexels @brett-sayles |
+| `sector-haulage-adr.jpg` | https://www.pexels.com/photo/tanker-on-street-5899357/ | Pexels @chrofit-the-man-to-call-2515393 |
+| `sector-substation.jpg` | https://www.pexels.com/photo/workers-at-electrical-transformer-substation-13820151/ | Pexels @reneterp |
+| `engineer-substation.jpg` | https://www.pexels.com/photo/worker-at-electrical-transformer-substation-13820148/ | Pexels @reneterp |
+| `sector-facilities.jpg` | https://www.pexels.com/photo/16442684/ | Pexels @marianna-zuzanna-498248397 |
 
 ## The client's own material
 

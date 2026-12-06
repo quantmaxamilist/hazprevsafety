@@ -2,9 +2,10 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/site/PageHero.astro';
 import Icon from '../components/site/Icon.astro';
+import { sectors } from '../data/brief';
 import { contact, company, forms, home } from '../data/site';
-import { liveCollections } from '../lib/catalog';
-const topics = [...liveCollections.map((c) => ({ slug: c.handle, label: c.navTitle })), { slug: 'kit-builder', label: 'HAZPREV Kit Builder' }, { slug: 'hire', label: 'Hire' }, { slug: 'servicing', label: 'Servicing' }, { slug: 'site-stationary', label: 'Site Stationary Packages' }];
+import { kits } from '../data/brief';
+const topics = [...kits.map((k) => ({ slug: k.slug, label: k.title })), { slug: 'workwear', label: 'Workwear & PPE' }, { slug: 'hire', label: 'Equipment Hire' }, { slug: 'servicing', label: 'Servicing' }, { slug: 'trade', label: 'Trade account' }];
 ---
 
 <Base title="Contact – HAZPREV Safety" description={contact.body}>
@@ -15,14 +16,14 @@ const topics = [...liveCollections.map((c) => ({ slug: c.handle, label: c.navTit
       <div class="ct__direct">
         <p class="lede" data-reveal>{contact.body}</p>
         <p class="label ct__lab" data-reveal>{contact.direct}</p>
-        <a class="ct__big" href={company.phoneHref} data-reveal><Icon name="phone" size={26} />+44 7432 285189</a>
+        <a class="ct__big" href={company.phoneHref} data-reveal><Icon name="phone" size={26} />{company.phoneDisplay}</a>
         <a class="ct__big ct__big--mail" href={company.emailHref} data-reveal><Icon name="mail" size={26} />{company.email}</a>
         <dl class="ct__facts" data-reveal>
           <div><dt class="label">{company.hoursLabel}</dt><dd>{company.hours}</dd></div>
-          <div><dt class="label">Location</dt><dd>{company.location}</dd></div>
+          <div><dt class="label">Address</dt><dd>{company.address}</dd></div>
         </dl>
         <ul class="ct__ind" data-reveal>
-          {home.industries.map((i) => <li class="chip">{i}</li>)}
+          {sectors.map((x) => <li><a class="chip" href={`/sectors/${x.slug}`}>{x.name}</a></li>)}
         </ul>
       </div>
 

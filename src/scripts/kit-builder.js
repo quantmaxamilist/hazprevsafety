@@ -1,5 +1,8 @@
 // Kit builder logic — the same flow as the old site's builder: industry -> kit type -> build ->
-// review -> details -> sent. The basket is grouped by kit, so several kits can go in one quote.
+// review -> details -> sent. The quote basket is the shared kit list (kit-store.js), so products
+// added with "Add to Kit Builder" anywhere on the site arrive here too.
+import * as store from './kit-store.js';
+
 const root = document.querySelector('[data-kb]');
 if (root) {
   const $ = (s, el = root) => el.querySelector(s);
@@ -10,19 +13,17 @@ if (root) {
     if (text != null) n.textContent = text;
     return n;
   };
+  const track = (n, p) => window.hzTrack?.(n, p);
 
   let sector = '';
   let kitType = '';
   let kitName = '';
-  /** { [kitName]: [{ name, qty, size }] } */
-  const basket = {};
-  let screen = 1;
+  let started = false;
 
   const rows = $$('[data-row]');
   const sections = $$('[data-section]');
   const bar = $('[data-kb-bar]');
 
-  const basketCount = () => Object.values(basket).reduce((n, items) => n + items.length, 0);
   const currentItems = () =>
     rows
       .filter((r) => !r.closest('[data-section]').hidden)
@@ -30,7 +31,6 @@ if (root) {
       .filter((i) => i.qty > 0);
 
   function go(n) {
-    screen = n;
     $$('[data-screen]').forEach((s) => {
       const on = Number(s.dataset.screen) === n;
       s.hidden = !on;
@@ -38,16 +38,20 @@ if (root) {
     });
     $$('[data-step-dot]').forEach((d) => d.classList.toggle('is-on', Number(d.dataset.stepDot) <= Math.min(n, 5)));
     if (bar) bar.hidden = n !== 3;
-    const top = root.getBoundingClientRect().top + scrollY;
+    const top = root.getBoundingClientRect().top + scrollY - 80;
     if (scrollY > top + 40) scrollTo({ top, behavior: 'instant' in window ? 'instant' : 'auto' });
     if (n === 4) buildQuote();
+    if (n >= 2 && !started) {
+      started = true;
+      track('kit_builder_start', { sector });
+    }
     sync();
   }
 
   function sync() {
     $$('[data-need="sector"]').forEach((b) => (b.disabled = !sector));
     $$('[data-need="kit"]').forEach((b) => (b.disabled = !kitType));
-    $$('[data-need="basket"]').forEach((b) => (b.disabled = basketCount() === 0));
+    $$('[data-need="basket"]').forEach((b) => (b.disabled = store.lineCount() === 0));
     const items = currentItems();
     $$('[data-item-count]').forEach((n) => (n.textContent = String(items.length)));
     for (const sec of sections) {
@@ -79,44 +83,39 @@ if (root) {
     for (const sec of sections) {
       const on = sec.dataset.kits.split(' ').includes(kitType);
       sec.hidden = !on;
-      sec.open = on && first; // the first relevant section starts open
+      sec.open = on && first;
       if (on) first = false;
     }
     rows.forEach((r) => setQty(r, 0)); // a fresh kit starts from zero, as on the old builder
     $$('[data-select-all]').forEach((c) => (c.checked = false));
   }
 
-  /* ----- step 1 + 2 choices */
-  $$('[data-sector]').forEach((b) =>
-    b.addEventListener('click', () => {
-      sector = b.dataset.sector;
-      $$('[data-sector]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      const pill = $('[data-sector-pill]');
-      if (pill) pill.textContent = sector;
-      sync();
-    }),
-  );
-  $$('[data-kit]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (b.disabled) return;
-      kitType = b.dataset.kit;
-      kitName = b.dataset.kitName;
-      $$('[data-kit]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-      showSections();
-      sync();
-    }),
-  );
+  function pickSector(b) {
+    sector = b.dataset.sector;
+    $$('[data-sector]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    const pill = $('[data-sector-pill]');
+    if (pill) pill.textContent = sector;
+    sync();
+  }
+  function pickKit(b) {
+    if (b.disabled) return;
+    kitType = b.dataset.kit;
+    kitName = b.dataset.kitName;
+    $$('[data-kit]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    showSections();
+    sync();
+  }
+  $$('[data-sector]').forEach((b) => b.addEventListener('click', () => pickSector(b)));
+  $$('[data-kit]').forEach((b) => b.addEventListener('click', () => pickKit(b)));
   $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
 
-  /* ----- step 3 */
   root.addEventListener('click', (e) => {
     const q = e.target.closest?.('[data-q]');
-    if (q) {
-      const row = q.closest('[data-row]');
-      if (row) {
-        setQty(row, Number($('[data-qty-num]', row).value) + Number(q.dataset.q));
-        sync();
-      }
+    if (!q) return;
+    const row = q.closest('[data-row]');
+    if (row) {
+      setQty(row, Number($('[data-qty-num]', row).value) + Number(q.dataset.q));
+      sync();
     }
   });
   $$('[data-select-all]').forEach((c) =>
@@ -128,28 +127,20 @@ if (root) {
   $$('[data-view-quote]').forEach((b) =>
     b.addEventListener('click', () => {
       const items = currentItems();
-      if (items.length) {
-        basket[kitName] ||= [];
-        for (const item of items) {
-          const found = basket[kitName].find((x) => x.name === item.name && x.size === item.size);
-          if (found) found.qty = item.qty;
-          else basket[kitName].push({ ...item });
-        }
-      }
+      if (items.length) store.setItems(kitName, items);
       go(4);
     }),
   );
 
-  /* ----- step 4 */
+  /* ----- step 4: the shared kit list */
   function buildQuote() {
     const box = $('[data-quote]');
-    const total = basketCount();
+    const total = store.lineCount();
     $('[data-quote-empty]').hidden = total > 0;
     $('[data-total-bar]').hidden = total === 0;
     $('[data-basket-count]').textContent = String(total);
     const out = [];
-    for (const [kit, items] of Object.entries(basket)) {
-      if (!items.length) continue;
+    for (const [kit, items] of Object.entries(store.kits())) {
       const sec = el('div', 'qs');
       sec.append(el('p', 'qs__t', kit));
       items.forEach((item, idx) => {
@@ -164,20 +155,12 @@ if (root) {
         const inc = el('button', '', '+');
         inc.type = 'button';
         inc.setAttribute('aria-label', `More: ${item.name}`);
-        const change = (d) => {
-          item.qty = Math.max(1, Math.min(999, item.qty + d));
-          num.value = String(item.qty);
-        };
-        dec.addEventListener('click', () => change(-1));
-        inc.addEventListener('click', () => change(1));
+        dec.addEventListener('click', () => store.setQty(kit, idx, item.qty - 1));
+        inc.addEventListener('click', () => store.setQty(kit, idx, item.qty + 1));
         qty.append(dec, num, inc);
         const rm = el('button', 'qi__rm', 'Remove');
         rm.type = 'button';
-        rm.addEventListener('click', () => {
-          basket[kit].splice(idx, 1);
-          buildQuote();
-          sync();
-        });
+        rm.addEventListener('click', () => store.remove(kit, idx));
         r.append(name, qty, rm);
         sec.append(r);
       });
@@ -185,42 +168,48 @@ if (root) {
     }
     box.replaceChildren(...out);
   }
+  store.onChange(() => {
+    if (!$('[data-screen="4"]').hidden) buildQuote();
+    sync();
+  });
   $('[data-another]')?.addEventListener('click', () => {
     rows.forEach((r) => setQty(r, 0));
     go(2);
   });
 
   /* ----- step 5 */
-  const summary = () => {
-    const lines = [];
-    for (const [kit, items] of Object.entries(basket)) {
-      lines.push(`\n== ${kit} ==`);
-      for (const i of items) lines.push(`${i.name}${i.size ? ` [${i.size}]` : ''} × ${i.qty}`);
-    }
-    return lines.length ? lines.join('\n') : 'No products selected';
-  };
   const form = $('[data-quote-form]');
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     $('[data-hidden-sector]').value = sector;
-    $('[data-hidden-kit]').value = Object.keys(basket).join(', ');
-    $('[data-hidden-selections]').value = summary();
-    const done = () => go(6);
+    $('[data-hidden-kit]').value = Object.keys(store.kits()).join(', ');
+    $('[data-hidden-selections]').value = store.summary();
+    const done = () => {
+      store.clear();
+      go(6);
+    };
+    track('quote_submit', { source: 'kit_builder', sector });
     if (root.dataset.live === 'true') {
       fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } }).then(done, done);
     } else {
-      done(); // demo mode: nothing is sent (see forms.live in src/data/site.ts)
+      done(); // preview: nothing is sent (forms.live in src/data/site.ts)
     }
   });
 
-  /* ----- arriving with ?sector=… from the home page */
-  const wanted = new URLSearchParams(location.search).get('sector');
-  if (wanted) {
-    const b = $$('[data-sector]').find((x) => x.dataset.sector === wanted);
-    if (b) {
-      b.click();
-      go(2);
-    }
+  /* ----- arriving from elsewhere: ?sector=…, ?kit=…, ?view=quote */
+  const q = new URLSearchParams(location.search);
+  const wantSector = q.get('sector');
+  const wantKit = q.get('kit');
+  if (wantSector) {
+    const b = $$('[data-sector]').find((x) => x.dataset.sector === wantSector);
+    if (b) pickSector(b);
   }
+  if (wantKit) {
+    const b = $$('[data-kit]').find((x) => x.dataset.kit === wantKit);
+    if (b) pickKit(b);
+  }
+  if (q.get('view') === 'quote' && store.lineCount() > 0) go(4);
+  else if (wantKit && sector) go(3);
+  else if (wantKit || wantSector) go(sector ? 2 : 1);
   sync();
 }

@@ -14,7 +14,7 @@ for (const mode of ['reduced-motion', 'no-webgl']) {
   const top = await page.evaluate(() => ({ intro: !!document.querySelector('[data-intro]'), heroReady: document.querySelector('[data-hero]').classList.contains('is-ready'), videoSrc: !!document.querySelector('[data-hero-video]').getAttribute('src'), h1Visible: getComputedStyle(document.querySelector('h1')).opacity }));
   await page.evaluate(() => document.querySelector('[data-stage-view]').scrollIntoView({ block: 'center', behavior: 'instant' }));
   await new Promise((r) => setTimeout(r, 1800));
-  const st = await page.evaluate(() => { const s = document.querySelector('[data-stage]'); const p = s.querySelector('.stage__poster'); return { classes: s.className.replace(/astro-\w+/g, '').trim(), posterShown: getComputedStyle(p).display !== 'none' && p.complete && p.naturalWidth > 0, canvasShown: getComputedStyle(s.querySelector('canvas')).display !== 'none', listOpacity: getComputedStyle(s.querySelector('.stage__list')).opacity }; });
+  const st = await page.evaluate(() => { const s = document.querySelector('[data-stage]'); const p = s.querySelector('.pp__poster'); return { classes: s.className.replace(/astro-\w+/g, '').trim(), posterShown: getComputedStyle(p).display !== 'none' && p.complete && p.naturalWidth > 0, canvasShown: getComputedStyle(s.querySelector('canvas')).display !== 'none', listOpacity: getComputedStyle(s.querySelector('.pp__list')).opacity }; });
   if (out) await page.screenshot({ path: `${out}/fallback-${mode}.jpg`, type: 'jpeg', quality: 70 });
   console.log(mode, JSON.stringify({ ...top, ...st }), errors.length ? 'ERRORS ' + JSON.stringify(errors) : 'no errors');
   await browser.close();

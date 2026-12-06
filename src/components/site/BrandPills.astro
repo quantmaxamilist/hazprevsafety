@@ -1,0 +1,41 @@
+---
+// Brand names as greyscale pills. Logo files are not supplied yet, so the names are set in type;
+// swap for the logos when HAZPREV sends them (brief §4 section 2).
+interface Props {
+  brands: string[];
+  dark?: boolean;
+}
+const { brands, dark = false } = Astro.props;
+---
+
+<ul class:list={['bp', dark && 'bp--dark']}>
+  {brands.map((b) => <li>{b}</li>)}
+</ul>
+
+<style>
+  .bp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bp li {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 18px;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-pill);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    color: #4a4a4a;
+    white-space: nowrap;
+  }
+  .bp--dark li {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #d6d6d6;
+  }
+</style>

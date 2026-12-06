@@ -18,13 +18,18 @@
       "permanent": true
     },
     {
-      "source": "/pages/servicing",
-      "destination": "/hire-and-service",
+      "source": "/pages/test",
+      "destination": "/equipment-hire",
       "permanent": true
     },
     {
-      "source": "/pages/test",
-      "destination": "/hire-and-service",
+      "source": "/pages/servicing",
+      "destination": "/equipment-hire",
+      "permanent": true
+    },
+    {
+      "source": "/hire-and-service",
+      "destination": "/equipment-hire",
       "permanent": true
     },
     {
@@ -38,13 +43,18 @@
       "permanent": true
     },
     {
-      "source": "/pages/projects-and-case-studies",
-      "destination": "/projects",
+      "source": "/pages/site-stationary-packages",
+      "destination": "/compliance-kits",
       "permanent": true
     },
     {
-      "source": "/pages/site-stationary-packages",
-      "destination": "/site-stationary-packages",
+      "source": "/site-stationary-packages",
+      "destination": "/compliance-kits",
+      "permanent": true
+    },
+    {
+      "source": "/collections/site-stationary",
+      "destination": "/compliance-kits",
       "permanent": true
     },
     {
@@ -54,12 +64,32 @@
     },
     {
       "source": "/pages/request-for-quote",
-      "destination": "/kit-builder",
+      "destination": "/request-a-quote",
       "permanent": true
     },
     {
       "source": "/pages/quotes-history",
+      "destination": "/request-a-quote",
+      "permanent": true
+    },
+    {
+      "source": "/collections/ppe",
+      "destination": "/workwear-ppe",
+      "permanent": true
+    },
+    {
+      "source": "/collections/vehicle-safety-adr-kits",
+      "destination": "/compliance-kits/vehicle-adr-compliance-kits",
+      "permanent": true
+    },
+    {
+      "source": "/cart",
       "destination": "/kit-builder",
+      "permanent": true
+    },
+    {
+      "source": "/pages/projects-and-case-studies",
+      "destination": "/projects",
       "permanent": true
     },
     {

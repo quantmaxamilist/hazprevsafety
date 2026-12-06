@@ -1,0 +1,301 @@
+---
+// Brief §3, §10: Equipment Hire, a standalone page at /equipment-hire (was /pages/test).
+// Hire prices are not shown (no public pricing): the rental list keeps items and minimum terms.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import EnquiryBand from '../components/site/EnquiryBand.astro';
+import KbItems from '../components/kit/KbItems.astro';
+import Icon from '../components/site/Icon.astro';
+import { hire, rentalList, servicing } from '../data/site';
+import { services } from '../data/brief';
+import { kbSection } from '../lib/catalog';
+const lead = services.find((s) => s.title === 'Equipment Hire')!;
+const rentalSections = ['sitesafety', 'onshore', 'offshore', 'rescue', 'traffic'].map((id) => kbSection(id));
+---
+
+<Base title="Equipment Hire – HAZPREV Safety" description={`${lead.body} ${hire.body[0]}`}>
+  <PageHero tag="Equipment Hire" title="Equipment Hire" lede={lead.body} image="/media/offshore-harness.jpg" imagePos="50% 35%" crumbs={[{ label: 'Equipment Hire' }]}>
+    <div class="hv__acts">
+      <a class="btn" href="/request-a-quote?topic=hire">Request a Quote <span class="btn__ico"><Icon name="arrow" /></span></a>
+      <a class="btn btn--ghost" href="/kit-builder?kit=rental"><Icon name="bolt" size={18} />Build a rental kit</a>
+    </div>
+  </PageHero>
+
+  <section class="section on-white">
+    <div class="wrap hv__intro">
+      <div class="prose">
+        <p class="statement" data-reveal>{hire.body[0]}</p>
+        <p class="muted" data-reveal>{hire.body[1]}</p>
+        <p class="muted" data-reveal>{hire.body[2]}</p>
+      </div>
+      <div data-reveal>
+        <p class="tag hv__lab">{hire.rentHeading}</p>
+        <ul class="hv__groups">
+          {hire.rentGroups.map((g) => <li><Icon name="check" size={18} />{g}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper" id="rental-list">
+    <div class="wrap">
+      <header class="hv__head">
+        <p class="tag" data-reveal>{hire.pdfLabel}</p>
+        <h2 class="h-2" data-reveal>Hire equipment and minimum terms</h2>
+        <p class="muted" data-reveal>{rentalList.intro[0]}</p>
+      </header>
+      <div class="hv__tables">
+        <div data-reveal>
+          <table class="rt">
+            <thead><tr><th scope="col">{rentalList.columns[0]}</th><th scope="col">{rentalList.columns[1]}</th></tr></thead>
+            <tbody>{rentalList.equipment.map((r) => <tr><th scope="row">{r[0]}</th><td>{r[1]}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <div data-reveal>
+          <table class="rt">
+            <thead><tr><th scope="col">{rentalList.ppeHeading}</th><th scope="col">{rentalList.columns[1]}</th></tr></thead>
+            <tbody>{rentalList.ppe.map((r) => <tr><th scope="row">{r[0]}</th><td>{r[1]}</td></tr>)}</tbody>
+          </table>
+          <p class="form-note hv__terms">Weekly hire rates are quoted on request. The rental terms and conditions will be stated at the time of purchase.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-white">
+    <div class="wrap">
+      <header class="hv__head">
+        <p class="tag">HAZPREV Kit Builder — Rental Equipment</p>
+        <h2 class="h-2">Add hire equipment to your kit</h2>
+      </header>
+      <div class="hv__kits">
+        {
+          rentalSections.map((s) => (
+            <div class="hv__kit">
+              <h3 class="h-4">{s.title}</h3>
+              {s.groups.map((g) => (
+                <>
+                  {g.note && <p class="form-note">{g.note.replace(/^[^\p{L}]+/u, '')}</p>}
+                  <KbItems items={g.rows.filter((r) => !r.selectAll)} kit="Rental Equipment" />
+                </>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-navy" id="servicing">
+    <div class="wrap hv__svc">
+      <div>
+        <p class="tag" data-reveal>{hire.servicingHeading}</p>
+        <h2 class="h-2 hv__svc-h" data-reveal>{servicing.heading}</h2>
+        <p class="muted" data-reveal>{servicing.body[0]}</p>
+        <p class="muted hv__svc-p" data-reveal>{servicing.body[1]}</p>
+      </div>
+      <div data-reveal>
+        <p class="lede">{hire.servicingIntro}</p>
+        <ul class="hv__insp">
+          {hire.inspections.map((s) => <li><Icon name="check" size={20} />{s}</li>)}
+        </ul>
+        <p class="muted">{hire.servicingOutro}</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <h3 class="tag hv__proc-h" data-reveal>{servicing.processHeading}</h3>
+      <ol class="hv__proc" data-reveal-group>
+        {
+          servicing.process.map((s, i) => (
+            <li data-reveal>
+              <span class="hv__proc-n">{i + 1}</span>
+              <h4 class="h-4">{s.title}</h4>
+              <p class="muted">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+  <EnquiryBand heading="Hire, servicing or a full compliance kit" quoteHref="/request-a-quote?topic=hire" kitHref="/kit-builder?kit=rental" />
+</Base>
+
+<style>
+  .hv__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .hv__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 100px);
+    align-items: start;
+  }
+  .hv__lab {
+    display: block;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--c-ink);
+  }
+  .hv__groups li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--c-line);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .hv__groups :global(svg) {
+    color: var(--c-orange-deep);
+  }
+  .hv__head {
+    display: grid;
+    gap: 8px;
+    max-width: 780px;
+    margin-bottom: clamp(22px, 3vw, 36px);
+  }
+  .hv__tables {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 80px);
+    align-items: start;
+  }
+  .rt {
+    font-size: 0.9375rem;
+    background: var(--c-white);
+  }
+  .rt thead th {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 12px 14px;
+    background: var(--c-ink);
+    color: var(--c-white);
+  }
+  .rt thead th:last-child,
+  .rt td {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .rt tbody th,
+  .rt tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--c-line);
+    font-weight: 600;
+    text-align: left;
+  }
+  .rt tbody td {
+    text-align: right;
+    color: var(--c-text-2);
+    font-weight: 400;
+  }
+  .hv__terms {
+    margin-top: 18px;
+  }
+  .hv__kits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px clamp(24px, 4vw, 56px);
+  }
+  .hv__kit {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .hv__svc {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 100px);
+    align-items: start;
+  }
+  .hv__svc-h {
+    margin: 12px 0 18px;
+  }
+  .hv__svc-p {
+    margin-top: 14px;
+  }
+  .hv__insp {
+    margin: 18px 0;
+    border-top: 1px solid var(--c-line-dark);
+  }
+  .hv__insp li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .hv__insp :global(svg) {
+    color: var(--c-orange);
+  }
+  .hv__proc-h {
+    display: block;
+    margin-top: clamp(40px, 6vw, 80px);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--c-line-dark);
+  }
+  .hv__proc {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .hv__proc li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 24px 24px 0 0;
+  }
+  .hv__proc li + li {
+    padding-left: 24px;
+    border-left: 1px solid var(--c-line-dark);
+  }
+  .hv__proc-n {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  @media (max-width: 560px) {
+    .rt thead th {
+      white-space: normal;
+      font-size: 0.6875rem;
+      padding: 10px;
+    }
+    .rt tbody th,
+    .rt tbody td {
+      padding: 10px;
+      font-size: 0.875rem;
+    }
+  }
+  @media (max-width: 900px) {
+    .hv__intro,
+    .hv__tables,
+    .hv__kits,
+    .hv__svc,
+    .hv__proc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hv__proc li + li {
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--c-line-dark);
+      margin-top: 24px;
+    }
+  }
+</style>

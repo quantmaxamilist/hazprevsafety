@@ -1,14 +1,15 @@
 ---
+// Brief §4: eight sections, one job — get visitors to the Kit Builder or a quote request.
 import Base from '../layouts/Base.astro';
 import Hero from '../components/home/Hero.astro';
-import Sections from '../components/home/Sections.astro';
+import Home from '../components/home/Home.astro';
 import Stage from '../components/home/Stage.astro';
-import { home } from '../data/site';
+import { seo } from '../data/brief';
 ---
 
-<Base title={home.title} description={`${home.heading}. ${home.sub}.`}>
+<Base title={seo.home.title} description={seo.home.description}>
   <Hero />
-  <Sections>
-    <Stage slot="stage" />
-  </Sections>
+  <Home>
+    <Stage slot="proof" />
+  </Home>
 </Base>

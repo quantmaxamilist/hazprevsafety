@@ -1,24 +1,27 @@
 ---
-// The loud brand-orange enquiry moment that closes inner pages.
+// Closing band for inner pages: the brief's two conversions (Kit Builder, quote) plus the phone.
 import Icon from './Icon.astro';
-import { company, kitBuilder } from '../../data/site';
+import { company } from '../../data/site';
 interface Props {
   heading?: string;
+  quoteHref?: string;
+  kitHref?: string;
 }
-const { heading = 'Contact Us Directly' } = Astro.props;
+const { heading = 'Build your compliance kit or request a quote', quoteHref = '/request-a-quote', kitHref = '/kit-builder' } = Astro.props;
 ---
 
 <section class="eb on-orange">
   <div class="wrap eb__in">
-    <div>
-      <p class="tag eb__tag" data-reveal>{heading}</p>
-      <a class="eb__tel" href={company.phoneHref} data-reveal>{company.phoneDisplay}</a>
-      <a class="eb__mail" href={company.emailHref} data-reveal>{company.email}</a>
-      <p class="label eb__hours" data-reveal>{company.hoursLabel}: {company.hours}</p>
+    <div class="eb__copy">
+      <h2 class="h-2" data-reveal>{heading}</h2>
+      <p data-reveal>We'll prepare your bespoke compliance quote — including shipping — and have it with you within 2 hours.</p>
+      <p class="eb__tel" data-reveal>
+        Or call <a href={company.phoneHref}>{company.phoneDisplay}</a> · <a href={company.emailHref}>{company.email}</a>
+      </p>
     </div>
     <div class="eb__cta" data-reveal>
-      <a class="btn btn--dark" href="/contact">Contact Us <span class="btn__ico"><Icon name="arrow" /></span></a>
-      <a class="btn btn--ghost" href="/kit-builder">{kitBuilder.step2.next} <span class="btn__ico"><Icon name="arrow" /></span></a>
+      <a class="btn btn--dark" href={kitHref}><Icon name="bolt" size={18} />Build Your Compliance Kit</a>
+      <a class="btn btn--outline" href={quoteHref}>Request a Quote <span class="btn__ico"><Icon name="arrow" /></span></a>
     </div>
   </div>
 </section>
@@ -30,36 +33,21 @@ const { heading = 'Contact Us Directly' } = Astro.props;
   .eb__in {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 32px 48px;
+    gap: 24px 48px;
   }
-  .eb__tag::before {
-    background: var(--c-ink);
+  .eb__copy {
+    display: grid;
+    gap: 10px;
+    max-width: 680px;
   }
   .eb__tel {
-    display: block;
-    margin-top: 18px;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings: 'wdth' 112;
-    font-size: var(--fs-display-2);
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-weight: 600;
   }
-  .eb__mail {
-    display: inline-block;
-    margin-top: 10px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-variation-settings: 'wdth' 106;
-    font-size: var(--fs-statement);
-    letter-spacing: -0.02em;
-    border-bottom: 2px solid currentColor;
-    overflow-wrap: anywhere;
-  }
-  .eb__hours {
-    margin-top: 20px;
+  .eb__tel a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .eb__cta {
     display: flex;

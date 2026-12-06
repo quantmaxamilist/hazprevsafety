@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/site/PageHero.astro';
 import EnquiryBand from '../components/site/EnquiryBand.astro';
 import Icon from '../components/site/Icon.astro';
+import { sectors } from '../data/brief';
 import { about, home } from '../data/site';
 ---
 
@@ -23,7 +24,7 @@ import { about, home } from '../data/site';
     <div class="wrap">
       <header class="au__gh">
         <p class="tag" data-reveal>{about.goalsHeading}</p>
-        <p class="numeral au__years" data-reveal>{about.years}<span>years in the industry</span></p>
+        <p class="au__years" data-reveal>{about.years}<span>years in the industry</span></p>
       </header>
       <ol class="au__goals" data-reveal-group>
         {
@@ -46,7 +47,7 @@ import { about, home } from '../data/site';
         <p class="tag" data-reveal><Icon name="pin" size={14} />Dundee, Scotland</p>
         <p class="statement" data-reveal>{about.location}</p>
         <ul class="au__ind" data-reveal>
-          {home.industries.map((i) => <li class="chip">{i}</li>)}
+          {sectors.map((x) => <li><a class="chip" href={`/sectors/${x.slug}`}>{x.name}</a></li>)}
         </ul>
         <a class="btn btn--dark" href="/contact" data-reveal>{about.cta} <span class="btn__ico"><Icon name="arrow" /></span></a>
       </div>
@@ -80,6 +81,10 @@ import { about, home } from '../data/site';
     border-bottom: 1px solid var(--c-line-dark);
   }
   .au__years {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--fs-display-1);
+    line-height: 1;
     display: flex;
     align-items: baseline;
     gap: 16px;

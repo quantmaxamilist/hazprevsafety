@@ -1,0 +1,349 @@
+---
+// Brief §4 sections 2, 3, 4, 6 and 7. (Section 1 is Hero.astro, section 5 Stage.astro, 8 the footer.)
+import Icon from '../site/Icon.astro';
+import BrandPills from '../site/BrandPills.astro';
+import { brands, capabilities, sectors, services, tradeCta } from '../../data/brief';
+import { company } from '../../data/site';
+---
+
+<!-- 2 · trusted brands strip: dark, logo pills only, no copy -->
+<section class="brands" aria-label="Trusted brands">
+  <div class="wrap">
+    <BrandPills brands={brands} dark />
+  </div>
+</section>
+
+<!-- 3 · capabilities strip -->
+<section class="caps on-white" aria-label="Capabilities">
+  <div class="wrap">
+    <ul class="caps__grid" data-reveal-group>
+      {
+        capabilities.map((c) => (
+          <li data-reveal>
+            <a class="cap" href={c.href}>
+              <span class="cap__ico"><Icon name={c.icon} size={24} /></span>
+              <span class="cap__t">{c.title}</span>
+              <span class="cap__b">{c.body}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- 4 · sector grid -->
+<section class="sec on-dark" aria-labelledby="sec-h">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="tag" data-reveal>Sectors</p>
+      <h2 class="h-2" id="sec-h" data-reveal>Compliance kits and safety equipment for your sector</h2>
+    </header>
+    <ul class="sec__grid" data-reveal-group>
+      {
+        sectors.map((s) => (
+          <li data-reveal>
+            <a class="sect" href={`/sectors/${s.slug}`}>
+              <img class="graded" src={s.image} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+              <span class="sect__badge">{s.name}</span>
+              <span class="sect__go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<slot name="proof" />
+
+<!-- 6 · services grid (Ross Safety format) -->
+<section class="svc on-navy" aria-labelledby="svc-h">
+  <div class="wrap">
+    <h2 class="h-2 svc__h" id="svc-h" data-reveal>Our Services</h2>
+    <ul class="svc__grid" data-reveal-group>
+      {
+        services.map((s) => (
+          <li data-reveal>
+            <a class="sv" href={s.href}>
+              <span class="sv__copy">
+                <span class="sv__t">{s.title}</span>
+                <span class="sv__b">{s.body}</span>
+              </span>
+              <span class="sv__img">
+                <img src={s.image} alt="" width="600" height="400" loading="lazy" decoding="async" style={`object-position:${s.pos}`} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- 7 · trade login CTA -->
+<section class="tcta on-orange" aria-label="Trade login">
+  <div class="wrap tcta__in">
+    <p class="tcta__t">{tradeCta.text}</p>
+    <div class="tcta__cta">
+      <a class="btn btn--dark" href="/trade-account"><Icon name="lock" size={17} />{tradeCta.primary} <span class="btn__ico"><Icon name="arrow" /></span></a>
+      <a class="tcta__link" href="/trade-account#apply">{tradeCta.secondary} →</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .brands {
+    background: #111;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--c-line-dark);
+  }
+  .brands :global(.bp) {
+    justify-content: center;
+  }
+
+  .caps {
+    padding-block: clamp(28px, 3.5vw, 48px);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .caps__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .caps__grid li {
+    display: flex;
+  }
+  .cap {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 14px;
+    row-gap: 4px;
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: var(--r-1);
+    transition: background-color var(--d-1) ease;
+  }
+  .cap:hover {
+    background: var(--c-orange-tint);
+  }
+  .cap__ico {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: var(--r-1);
+  }
+  .cap__t {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .cap__b {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--c-text-2);
+  }
+
+  .sec {
+    padding-block: var(--section);
+  }
+  .sec__head {
+    display: grid;
+    gap: 10px;
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+  .sec__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .sect {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--r-1);
+    background: var(--c-ink-3);
+  }
+  .sect img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .sect::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(30, 40, 50, 0.85) 0%, rgba(30, 40, 50, 0.15) 55%, rgba(30, 40, 50, 0.05) 100%);
+  }
+  .sect:hover img {
+    transform: scale(1.05);
+  }
+  .sect__badge {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 16px;
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: var(--r-1);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.9375rem;
+  }
+  .sect__go {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+    color: var(--c-white);
+    transition:
+      background-color var(--d-1) ease,
+      color var(--d-1) ease;
+  }
+  .sect:hover .sect__go {
+    background: var(--c-white);
+    color: var(--c-ink);
+  }
+
+  .svc {
+    padding-block: var(--section);
+  }
+  .svc__h {
+    text-align: center;
+    color: var(--c-orange);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin-bottom: clamp(24px, 3vw, 40px);
+  }
+  .svc__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+  .svc__grid li {
+    display: flex;
+  }
+  .sv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34%;
+    width: 100%;
+    min-height: 128px;
+    background: var(--c-white);
+    color: var(--c-text);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: box-shadow var(--d-2) ease;
+  }
+  .sv:hover {
+    box-shadow: 0 0 0 3px var(--c-orange);
+  }
+  .sv__copy {
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    padding: 18px 18px 18px 20px;
+  }
+  .sv__t {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.0625rem;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: #d45200;
+    line-height: 1.2;
+  }
+  .sv__b {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .sv__img {
+    position: relative;
+    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .sv__img img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .sv:hover .sv__img img {
+    transform: scale(1.06);
+  }
+
+  .tcta {
+    padding-block: clamp(28px, 3.5vw, 44px);
+  }
+  .tcta__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 40px;
+  }
+  .tcta__t {
+    max-width: 60ch;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-statement);
+    line-height: 1.35;
+  }
+  .tcta__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+  }
+  .tcta__link {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 1100px) {
+    .caps__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sec__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .caps__grid,
+    .svc__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sec__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sect {
+      aspect-ratio: 16 / 9;
+    }
+    .sv {
+      grid-template-columns: minmax(0, 1fr) 30%;
+    }
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+// Brief §3.2 — Workwear & PPE: Clothing (FR & ARC Flash leads), Footwear, Gloves, PPE, Brands.
+// Every line is an item from HAZPREV's Kit Builder; there are no workwear products in the store
+// yet (the supplier CSVs are still to come), so the page is quote-led.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import Icon from '../components/site/Icon.astro';
+import KbItems from '../components/kit/KbItems.astro';
+import BrandPills from '../components/site/BrandPills.astro';
+import KitBuilderStrip from '../components/kit/KitBuilderStrip.astro';
+import { workwear, kits } from '../data/brief';
+import { kbItems } from '../lib/catalog';
+const cols = workwear.columns.map((c) => ({ ...c, subs: c.subs.map((s) => ({ ...s, rows: kbItems(s.items) })) }));
+const starter = kits.find((k) => k.slug === 'new-starter-ppe-packs')!;
+---
+
+<Base
+  title="Workwear & PPE – HAZPREV Safety"
+  description="FR and ARC flash workwear, hi-vis, waterproofs, coveralls, safety footwear, gloves and PPE from ProGARM, Portwest, Mascot, Bollé, Uvex and Ansell. Embroidery and printing available; quoted within two hours."
+>
+  <PageHero tag="Workwear & PPE" title={workwear.title} lede={workwear.branding} image="/media/ind-construction.jpg" imagePos="50% 30%" crumbs={[{ label: workwear.title }]}>
+    <div class="ww__acts">
+      <a class="btn" href={`/kit-builder?kit=employee`}><Icon name="bolt" size={18} />Build a New Starter PPE Pack</a>
+      <a class="btn btn--ghost" href="/request-a-quote?topic=workwear">Request a Quote <span class="btn__ico"><Icon name="arrow" /></span></a>
+    </div>
+  </PageHero>
+
+  <nav class="ww__nav" aria-label="Workwear & PPE">
+    <div class="wrap ww__nav-in">
+      {cols.map((c) => <a href={`#${c.id}`}>{c.title}</a>)}
+      <a href="#brands">Brands</a>
+    </div>
+  </nav>
+
+  {
+    cols.map((c, ci) => (
+      <section class:list={['section--s', ci % 2 ? 'on-paper' : 'on-white', 'ww__col']} id={c.id}>
+        <div class="wrap">
+          <h2 class="h-2 ww__h">{c.title}</h2>
+          <div class="ww__subs">
+            {c.subs.map((s) => (
+              <div class:list={['ww__sub', s.lead && 'ww__sub--lead']} id={s.id}>
+                <h3 class="h-4">{s.title}</h3>
+                {s.rows.length ? (
+                  <KbItems items={s.rows} kit="Workwear & PPE" />
+                ) : (
+                  <p class="ww__order">
+                    Supplied to order — tell us the standard, sizes and quantities you need.{' '}
+                    <a class="link-arrow" href={`/request-a-quote?product=${encodeURIComponent(s.title)}`}>
+                      Request a Quote <Icon name="arrow" />
+                    </a>
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section--s on-white ww__brands" id="brands">
+    <div class="wrap">
+      <h2 class="h-2">Workwear &amp; PPE brands</h2>
+      <BrandPills brands={workwear.brands} />
+    </div>
+  </section>
+
+  <KitBuilderStrip href="/kit-builder?kit=employee" title={`${starter.title}: ${starter.body}`} />
+</Base>
+
+<style>
+  .ww__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .ww__nav {
+    position: sticky;
+    top: calc(var(--header-h) + 3px);
+    z-index: var(--z-sticky);
+    background: var(--c-white);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .ww__nav-in {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 10px;
+  }
+  .ww__nav-in::-webkit-scrollbar {
+    display: none;
+  }
+  .ww__nav a {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-pill);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .ww__nav a:hover {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    color: var(--c-white);
+  }
+  .ww__col,
+  .ww__sub,
+  .ww__brands {
+    scroll-margin-top: calc(var(--header-h) + 70px);
+  }
+  .ww__h {
+    margin-bottom: 20px;
+  }
+  .ww__subs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px clamp(24px, 4vw, 56px);
+  }
+  .ww__sub {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .ww__sub--lead {
+    grid-column: 1 / -1;
+    padding: 20px;
+    background: var(--c-orange-tint);
+    border-left: 4px solid var(--c-orange);
+  }
+  .ww__order {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    padding: 14px 0;
+    border-top: 1px solid var(--c-line);
+    color: var(--c-text-2);
+    font-size: 0.9375rem;
+  }
+  .ww__brands .wrap {
+    display: grid;
+    gap: 16px;
+  }
+  @media (max-width: 860px) {
+    .ww__subs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

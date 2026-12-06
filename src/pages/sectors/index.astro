@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import Icon from '../../components/site/Icon.astro';
+import KitBuilderStrip from '../../components/kit/KitBuilderStrip.astro';
+import { sectors, hero } from '../../data/brief';
+---
+
+<Base title="Sectors – HAZPREV Safety" description={hero.sub}>
+  <PageHero tag="Sectors" title="Sectors we supply" lede={hero.sub} image="/media/sector-substation.jpg" crumbs={[{ label: 'Sectors' }]} />
+  <section class="section on-white">
+    <div class="wrap">
+      <ul class="sx" data-reveal-group>
+        {
+          sectors.map((s) => (
+            <li data-reveal>
+              <a class="sx__card" href={`/sectors/${s.slug}`}>
+                <span class="sx__img">
+                  <img class="graded" src={s.image} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+                  <span class="sx__badge">{s.name}</span>
+                </span>
+                <span class="sx__line">{s.line}</span>
+                <span class="link-arrow">
+                  {s.name} <Icon name="arrow" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <KitBuilderStrip />
+</Base>
+
+<style>
+  .sx {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 18px;
+  }
+  .sx__card {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+  .sx__img {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--r-1);
+  }
+  .sx__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .sx__card:hover img {
+    transform: scale(1.04);
+  }
+  .sx__badge {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--c-orange);
+    border-radius: var(--r-1);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.875rem;
+  }
+  .sx__line {
+    color: var(--c-text-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 1000px) {
+    .sx {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .sx {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

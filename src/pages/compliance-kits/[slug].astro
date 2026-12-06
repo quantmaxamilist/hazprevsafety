@@ -1,0 +1,341 @@
+---
+// One page per compliance kit (brief §11 checklist: "all six kit category pages live").
+// The kit's lines are HAZPREV's own Kit Builder items; featured products come from the store.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import Icon from '../../components/site/Icon.astro';
+import KbItems from '../../components/kit/KbItems.astro';
+import ProductCard from '../../components/shop/ProductCard.astro';
+import KitBuilderStrip from '../../components/kit/KitBuilderStrip.astro';
+import KitCard from '../../components/kit/KitCard.astro';
+import { kits, regs, adrClasses, type Kit } from '../../data/brief';
+import { kbSection, kbItems, productsInCategory, withPhotos } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return kits.map((k) => ({ params: { slug: k.slug }, props: { k } }));
+}
+const { k } = Astro.props as { k: Kit };
+const isAdr = k.slug === 'vehicle-adr-compliance-kits';
+const sections = k.kbSections.map((id) => kbSection(id)).filter((s) => !(isAdr && s.id === 'adr'));
+const featured = withPhotos(k.collections.flatMap((h) => productsInCategory(h)))
+  .filter((p, i, a) => a.findIndex((x) => x.handle === p.handle) === i)
+  .slice(0, 8);
+const others = kits.filter((x) => x.slug !== k.slug).slice(0, 3);
+const kbTypeHref = `/kit-builder?kit=${k.kbType}`;
+
+const adrProducts = isAdr ? productsInCategory('vehicle-safety-adr-kits') : [];
+const classes = isAdr
+  ? adrClasses.map((c) => ({
+      ...c,
+      kbItem: c.kb ? kbItems([c.kb])[0] : null,
+      products: c.match ? adrProducts.filter((p) => c.match!.test(p.title)) : [],
+    }))
+  : [];
+const fullKits = isAdr ? kbItems(['ADR Kit — Full Compliance LGV', 'ADR Kit — Full Compliance HGV', 'Fuel & Oil Distribution Kit']) : [];
+const buildTitle = isAdr ? 'Vehicle compliance kits and ADR accessories' : 'Build the kit';
+---
+
+<Base title={k.seoTitle || `${k.title} – HAZPREV Safety`} description={k.seoDescription || `${k.title}: ${k.body} Specified correctly, quoted within two hours, delivered to site.`} image={k.image}>
+  <PageHero tag="Compliance Kits" title={k.title} lede={k.body} image={k.image} crumbs={[{ label: 'Compliance Kits', href: '/compliance-kits' }, { label: k.title }]}>
+    {k.note && !isAdr && <p class="ck__note">‘{k.note}’</p>}
+    <div class="ck__acts">
+      <a class="btn" href={`/request-a-quote?kit=${k.slug}`}>Get a Quote <span class="btn__ico"><Icon name="arrow" /></span></a>
+      <a class="btn btn--ghost" href={kbTypeHref}><Icon name="bolt" size={18} />Build this kit</a>
+    </div>
+  </PageHero>
+
+  <section class="ck__std on-tint">
+    <div class="wrap ck__std-in">
+      <p class="tag">Compliance standards</p>
+      <ul class="ck__regs">
+        {
+          k.regs.map((r) => (
+            <li>
+              <span class="badge">{regs[r].short}</span>
+              <span>{regs[r].name}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    isAdr && (
+      <section class="section on-white" id="classes">
+        <div class="wrap">
+          <header class="ck__head">
+            <p class="tag">{k.note}</p>
+            <h2 class="h-2">ADR kits by dangerous goods class</h2>
+          </header>
+          <nav class="ck__classnav" aria-label="Dangerous goods classes">
+            {classes.map((c) => <a href={`#class-${c.n}`}>Class {c.n}</a>)}
+          </nav>
+          <ol class="ck__classes">
+            {classes.map((c) => (
+              <li class="adr" id={`class-${c.n}`}>
+                <span class="adr__n">
+                  <small>Class</small>
+                  {c.n}
+                </span>
+                <div class="adr__body">
+                  <h3 class="h-4">{c.name}</h3>
+                  {c.products.length > 0 && (
+                    <ul class="adr__prods">
+                      {c.products.map((p) => (
+                        <li>
+                          <a href={`/products/${p.handle}`}>{p.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {c.kbItem && <KbItems items={[c.kbItem]} kit={k.title} compact />}
+                  <a class="link-arrow" href={`/request-a-quote?kit=${k.slug}&class=${c.n}`}>
+                    Get a Quote for Class {c.n} <Icon name="arrow" />
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="ck__full">
+            <h3 class="h-4">Full compliance kits</h3>
+            <KbItems items={fullKits} kit={k.title} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section on-white">
+    <div class="wrap">
+      <header class="ck__head">
+        <p class="tag">What goes in the kit</p>
+        <h2 class="h-2">{buildTitle}</h2>
+        <p class="muted">Add what you need here or in the Kit Builder, and we'll quote the full kit within two hours.</p>
+      </header>
+      <div class="ck__sections">
+        {
+          sections.map((s) => (
+            <div class="ck__sec">
+              <h3 class="h-4">{s.title}</h3>
+              {s.groups.map((g) => (
+                <>
+                  {g.heading && <p class="ck__sub">{g.heading}</p>}
+                  {g.note && <p class="form-note">{g.note.replace(/^[^\p{L}]+/u, '')}</p>}
+                  <KbItems items={g.rows.filter((r) => !r.selectAll)} kit={k.title} />
+                </>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="section on-paper">
+        <div class="wrap">
+          <header class="ck__head">
+            <p class="tag">From the range</p>
+            <h2 class="h-2">Products in this kit</h2>
+          </header>
+          <div class="ck__grid">
+            {featured.map((p) => (
+              <ProductCard product={p} sizes="(min-width: 1100px) 23vw, 46vw" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section--s on-white">
+    <div class="wrap">
+      <p class="tag ck__other-h">More compliance kits</p>
+      <ul class="ck__other">{others.map((o) => <li><KitCard kit={o} /></li>)}</ul>
+    </div>
+  </section>
+
+  <KitBuilderStrip href={kbTypeHref} />
+</Base>
+
+<style>
+  .ck__note {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--c-orange);
+  }
+  .ck__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .ck__std {
+    padding-block: 18px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .ck__std-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+  }
+  .ck__regs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+  .ck__regs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+  }
+  .ck__head {
+    display: grid;
+    gap: 8px;
+    margin-bottom: clamp(20px, 2.6vw, 32px);
+    max-width: 760px;
+  }
+  .ck__sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px clamp(24px, 4vw, 56px);
+  }
+  .ck__sections:has(> :only-child) {
+    grid-template-columns: minmax(0, 820px);
+  }
+  .ck__sec {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .ck__sub {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-orange-deep);
+    margin-top: 8px;
+  }
+  .ck__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .ck__classnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .ck__classnav a {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border: 2px solid var(--c-ink);
+    border-radius: var(--r-pill);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    transition:
+      background-color var(--d-1) ease,
+      border-color var(--d-1) ease;
+  }
+  .ck__classnav a:hover {
+    background: var(--c-orange);
+    border-color: var(--c-orange);
+  }
+  .ck__classes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .adr {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .adr:target {
+    box-shadow: 0 0 0 3px var(--c-orange);
+  }
+  .adr__n {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: 60px;
+    height: 60px;
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: var(--r-1);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .adr__n small {
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .adr__body {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .adr__prods {
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+  .adr__prods a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--c-orange);
+    text-underline-offset: 3px;
+  }
+  .ck__full {
+    display: grid;
+    gap: 10px;
+    margin-top: clamp(24px, 3vw, 40px);
+    max-width: 760px;
+  }
+  .ck__other-h {
+    margin-bottom: 16px;
+  }
+  .ck__other {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1100px) {
+    .ck__grid,
+    .ck__classes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    .ck__sections,
+    .ck__other,
+    .ck__classes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 520px) {
+    .ck__grid {
+      gap: 8px;
+    }
+  }
+</style>

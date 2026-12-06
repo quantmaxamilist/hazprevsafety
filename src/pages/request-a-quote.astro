@@ -1,0 +1,204 @@
+---
+// The "Request a Quote" form every product, kit and sector page links to (replaces the Shopify
+// "SA Request a Quote" app page). Any Kit Builder list the visitor has built is sent with it.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/site/PageHero.astro';
+import Icon from '../components/site/Icon.astro';
+import { company, forms } from '../data/site';
+import { kits, sectors } from '../data/brief';
+const kitMap = Object.fromEntries(kits.map((k) => [k.slug, k.title]));
+const sectorMap = Object.fromEntries(sectors.map((s) => [s.slug, s.name]));
+---
+
+<Base title="Request a Quote – HAZPREV Safety" description="Request a quote for compliance kits, technical workwear, safety equipment or equipment hire. We'll prepare your bespoke quote, including shipping, within two hours.">
+  <PageHero tag="Request a Quote" title="Request a Quote" lede="We'll prepare your bespoke compliance quote — including shipping — and have it with you within 2 hours." image="/media/turbine-maintenance.jpg" crumbs={[{ label: 'Request a Quote' }]} size="s" />
+
+  <section class="section on-paper">
+    <div class="wrap rq">
+      <form class="rq__form" data-form="quote" data-live={String(forms.live)} action={forms.kitBuilderAction} method="POST" data-kits={JSON.stringify(kitMap)} data-sectors={JSON.stringify(sectorMap)}>
+        <input type="hidden" name="_subject" value={forms.quoteSubject} />
+        <input type="hidden" name="Kit Builder list" />
+        <p class="rq__g">Contact Information</p>
+        <div class="rq__2">
+          <label class="field"><span>Full name *</span><input class="input" name="Name" autocomplete="name" required /></label>
+          <label class="field"><span>Company *</span><input class="input" name="Company" autocomplete="organization" required /></label>
+          <label class="field"><span>Email address *</span><input class="input" type="email" name="Email" autocomplete="email" required /></label>
+          <label class="field"><span>Phone number *</span><input class="input" type="tel" name="Phone" autocomplete="tel" required /></label>
+        </div>
+        <label class="field">
+          <span>Sector</span>
+          <select class="input" name="Sector">
+            <option value="">Choose your sector</option>
+            {sectors.map((s) => <option>{s.name}</option>)}
+          </select>
+        </label>
+        <p class="rq__g">Your requirements</p>
+        <label class="field"><span>What do you need? *</span><textarea class="input" name="Requirements" rows="6" placeholder="Products, quantities, sizes, site details or compliance questions..." required data-prefill></textarea></label>
+        <div class="rq__kit" data-kit-summary hidden>
+          <p class="rq__kit-h"><Icon name="bolt" size={16} />Your Kit Builder list is included</p>
+          <pre data-kit-summary-text></pre>
+          <a href="/kit-builder?view=quote">Edit in the Kit Builder</a>
+        </div>
+        <div class="rq__2">
+          <label class="field"><span>Delivery postcode</span><input class="input" name="Postcode" autocomplete="postal-code" placeholder="e.g. DD2 3SN" /></label>
+        </div>
+        <button class="btn btn--dark" type="submit">Submit Quote Request <span class="btn__ico"><Icon name="arrow" /></span></button>
+        {!forms.live && <p class="rq__preview">Preview build: this form is not connected yet, so nothing is sent.</p>}
+      </form>
+
+      <div class="rq__ok" data-form-ok="quote" hidden>
+        <span class="rq__ok-ico"><Icon name="check" size={30} /></span>
+        <h2 class="h-2">Quote request received</h2>
+        <p>Our team will review your selections and prepare a full quote including product costs and shipping to your site. You'll receive it within 2 hours.</p>
+        <p>For urgent enquiries call us directly on <a href={company.phoneHref}>{company.phoneDisplay}</a></p>
+      </div>
+
+      <aside class="rq__side">
+        <a class="rq__card rq__card--kb" href="/kit-builder">
+          <Icon name="bolt" size={26} />
+          <span class="h-4">Prefer to build it yourself?</span>
+          <span>Build your site-specific compliance kit online in minutes. Quoted within two hours.</span>
+          <span class="link-arrow">Build Your Compliance Kit <Icon name="arrow" /></span>
+        </a>
+        <div class="rq__card">
+          <p class="h-4">Contact us directly</p>
+          <a href={company.phoneHref}><Icon name="phone" size={18} />{company.phoneDisplay}</a>
+          <a href={company.emailHref}><Icon name="mail" size={18} />{company.email}</a>
+          <p class="rq__addr"><Icon name="pin" size={18} />{company.address}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/forms.js';
+</script>
+
+<style>
+  .rq {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+  .rq__form,
+  .rq__ok {
+    display: grid;
+    gap: 16px;
+    padding: clamp(20px, 3vw, 36px);
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-top: 4px solid var(--c-orange);
+    border-radius: var(--r-1);
+  }
+  .rq__ok {
+    justify-items: start;
+  }
+  .rq__ok a {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .rq__ok-ico {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    background: var(--c-orange);
+    border-radius: 50%;
+  }
+  .rq__g {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-orange-deep);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--c-line-strong);
+  }
+  .rq__2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .rq__form .btn {
+    justify-self: start;
+  }
+  .rq__kit {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    background: var(--c-orange-tint);
+    border-left: 4px solid var(--c-orange);
+  }
+  .rq__kit-h {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .rq__kit pre {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow: auto;
+  }
+  .rq__kit a {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .rq__preview {
+    font-size: 0.8125rem;
+    color: var(--c-text-2);
+  }
+  .rq__side {
+    display: grid;
+    gap: 14px;
+  }
+  .rq__card {
+    display: grid;
+    gap: 10px;
+    padding: 22px;
+    background: var(--c-white);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-1);
+  }
+  .rq__card a,
+  .rq__addr {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .rq__card :global(svg) {
+    color: var(--c-orange-deep);
+    flex: none;
+    margin-top: 2px;
+  }
+  .rq__card--kb {
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    border-color: var(--c-ink);
+  }
+  .rq__card--kb > :global(svg) {
+    color: var(--c-orange);
+  }
+  .rq__card--kb span:not(.h-4):not(.link-arrow) {
+    color: var(--c-on-dark-2);
+    font-size: 0.9375rem;
+  }
+  .rq__card--kb .link-arrow {
+    color: var(--c-orange);
+  }
+  @media (max-width: 900px) {
+    .rq,
+    .rq__2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

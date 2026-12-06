@@ -180,6 +180,37 @@ console.log(`products: ${products.length}, in a collection: ${products.filter((p
   console.log(`kit builder: ${sectors.length} sectors, ${kits.length} kit types, ${sections.length} sections, ${rows} rows, fields: ${fields.join(',')}`);
 }
 
+/* ------------------------------------------------- search titles + descriptions */
+// The store's own <title> and meta description for each product and collection page, captured
+// from the live pages by scripts/capture-seo.mjs (the public product feed does not carry them).
+// A title is only stored when it genuinely differs from "<product title> – HAZPREV Safety";
+// where Shopify had simply cut the same title short, the full title is kept.
+if (exists('seo.json')) {
+  const live = JSON.parse(read('seo.json'));
+  const n = (t) => t.normalize('NFKC').replace(/[‐-―−]/g, '-').replace(/\s+/g, ' ').trim();
+  const clean = (t) => decode(t || '').replace(/\s+/g, ' ').trim();
+  const out = { products: {}, collections: {} };
+  let titles = 0;
+  for (const p of products) {
+    const l = live['/products/' + p.handle];
+    if (!l) continue;
+    const entry = {};
+    const liveCore = n(l.title).replace(/ - HAZPREV Safety$/, '').replace(/ - HAZPREV$/, '').replace(/ -$/, '');
+    if (n(l.title) !== n(p.title + ' – HAZPREV Safety') && !n(p.title).startsWith(liveCore)) {
+      entry.title = l.title;
+      titles++;
+    }
+    if (l.desc) entry.desc = clean(l.desc);
+    out.products[p.handle] = entry;
+  }
+  for (const c of COLLECTIONS) {
+    const l = live['/collections/' + c.handle];
+    if (l?.desc) out.collections[c.handle] = { desc: clean(l.desc) };
+  }
+  fs.writeFileSync(path.join(OUT, 'seo.json'), JSON.stringify(out));
+  console.log(`seo: ${Object.keys(out.products).length} product descriptions, ${titles} custom product titles, ${Object.keys(out.collections).length} collection descriptions`);
+}
+
 /* ------------------------------------------------------------------ policies */
 {
   const out = {};

@@ -1,0 +1,61 @@
+---
+// Full-width Kit Builder call to action (brief §6, §7: "Kit Builder CTA strip").
+import Icon from '../site/Icon.astro';
+interface Props {
+  href?: string;
+  title?: string;
+}
+const { href = '/kit-builder', title = 'Build your site-specific compliance kit online in minutes. Quoted within two hours.' } = Astro.props;
+---
+
+<section class="kbs on-dark">
+  <div class="wrap kbs__in">
+    <span class="kbs__ico"><Icon name="bolt" size={28} /></span>
+    <div class="kbs__copy">
+      <p class="tag">HAZPREV Kit Builder</p>
+      <p class="kbs__t">{title}</p>
+    </div>
+    <a class="btn" href={href}><Icon name="bolt" size={18} />Build Your Compliance Kit</a>
+  </div>
+</section>
+
+<style>
+  .kbs {
+    padding-block: clamp(28px, 3.5vw, 44px);
+    border-top: 4px solid var(--c-orange);
+  }
+  .kbs__in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px 28px;
+  }
+  .kbs__ico {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: 50%;
+  }
+  .kbs__copy {
+    display: grid;
+    gap: 6px;
+  }
+  .kbs__t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--fs-statement);
+    line-height: 1.35;
+    max-width: 52ch;
+  }
+  @media (max-width: 760px) {
+    .kbs__in {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kbs__ico {
+      display: none;
+    }
+  }
+</style>

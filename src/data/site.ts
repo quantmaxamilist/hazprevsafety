@@ -14,17 +14,18 @@
 export const company = {
   name: 'HAZPREV Safety',
   short: 'HAZPREV',
-  phoneDisplay: '(+44) 7432 285189',
-  phoneLocal: '07432 285189',
-  phoneHref: 'tel:+447432285189',
+  // Contact details from the client's brief (Dec 2026), replacing the old mobile number.
+  phoneDisplay: '01382 591400',
+  phoneLocal: '01382 591400',
+  phoneHref: 'tel:+441382591400',
   email: 'sales@hazprevsafety.com',
   emailHref: 'mailto:sales@hazprevsafety.com',
-  servicingEmail: 'ricki@hazprevsafety.com',
+  address: 'DunEden Business Centre, 8 Harrison Road, Dundee DD2 3SN',
+  addressLines: ['DunEden Business Centre', '8 Harrison Road', 'Dundee DD2 3SN'],
+  companyNo: 'SC761470',
   hours: 'Mon - Sat (08:00 - 18:00)',
   hoursLabel: 'Opening Hours',
   location: 'Dundee, Scotland',
-  // From the old site's "Contact information" policy page.
-  tradeAddress: '39 St Albans Terrace, Dundee DD3 9PZ, United Kingdom',
   // The live Shopify store. The cart hands over to its checkout with a cart permalink.
   shopOrigin: 'https://www.hazprevsafety.com',
 };
@@ -36,6 +37,13 @@ export const forms = {
   // false = the forms show their success state without sending anything (safe for the pitch).
   // Set to true at go-live.
   live: false,
+  quoteSubject: 'HAZPREV website — Quote request',
+  tradeSubject: 'HAZPREV website — Trade account application',
+};
+
+/** GA4 (brief §10). Paste the Measurement ID (G-XXXXXXX) before launch; events are sent only when set. */
+export const analytics = {
+  ga4Id: '',
 };
 
 export const home = {
@@ -44,10 +52,9 @@ export const home = {
   goal: 'HAZPREV Safety goal is to ensure safety in the workplace across all industries',
   heading: 'Safety Equipment, Technical Workwear and PPE',
   sub: 'Protecting people, work environments with a range of Safety Equipment and Technical Workwear',
-  shopCta: 'Shop our range',
-  rangeCta: 'Product range',
   industriesHeading: 'Key Industries we Support',
-  industries: ['Renewable Energy', 'Construction', 'Marine Industry', 'Oil and Gas', 'Transport and Rail'],
+  // "Marine Industry" removed: the brief says HAZPREV does not operate in that sector.
+  industries: ['Renewable Energy', 'Construction', 'Oil and Gas', 'Transport and Rail'],
 };
 
 /** Range blurbs as written on the old home page and the Site Stationary Packages page. */
@@ -85,7 +92,7 @@ export const about = {
   title: 'About us',
   heading: 'About us @ HAZPREV Safety',
   body: [
-    'Here at HAZPREV Safety, we are a newly emerging company supplying PPE and safety equipment to a variety of different sectors, with focus on the ever expanding renewable energy, marine and energy industry.',
+    'Here at HAZPREV Safety, we are a newly emerging company supplying PPE and safety equipment to a variety of different sectors, with focus on the ever expanding renewable energy and energy industry.',
     'We have a dedicated and experienced team behind us who have worked within the industry as project and site managers for 15+ years, so understand the emphasis on safety in the work-place across all these sectors.',
     'Our goal is to continue to thrive as a company and continue to supply to companies both global and local companies and we strive to develop relationships with our customers with the highest possible quality of customer service providing advice and aim to supply our clients with the correct equipment for discipline and task required.',
   ],
@@ -115,7 +122,8 @@ export const hire = {
   heading: 'Rental and Servicing',
   body: [
     'We understand that sometimes you only need equipment for a short time or a specific project — that’s why we offer a range of products on a rental basis.',
-    'You’ll find the minimum rental periods and weekly costs in the PDF below. We take pride in the quality and reliability of our products, a simple rental agreement will be put in place.',
+    // The sentence pointing to the price PDF was dropped: the brief allows no public pricing.
+    'We take pride in the quality and reliability of our products, a simple rental agreement will be put in place.',
     'If you’d like to know more or arrange a rental, just click the button below to get in touch with our team.',
   ],
   pdfLabel: 'HAZPREV Rental List',
@@ -142,7 +150,7 @@ export const hire = {
 export const rentalList = {
   intro: [
     'HAZPREV Safety offers the option to rent equipment, with some of these having minimum rental terms. The list below states all of the items we currently have with the option to rent.',
-    'The rental terms and conditions will be stated at the time of purchase. If you are interested in renting this equipment, please select the contact us form or email us directly on: sales@hazprevsafety.com or call us on +44 7432 285189.',
+    'The rental terms and conditions will be stated at the time of purchase. If you are interested in renting this equipment, please select the contact us form or email us directly on: sales@hazprevsafety.com or call us on 01382 591400.',
   ],
   columns: ['Equipment', 'Minimum Rental (Weeks)', 'Cost (Weekly)'],
   equipment: [
@@ -176,14 +184,14 @@ export const servicing = {
   title: 'Servicing',
   heading: 'Servicing of Equipment',
   body: [
-    'We have a dedicated team with experience managing projects within the renewable industry and understand how critical maintaining safety equipment to continue to progress on projects is. HAZPREV provide full servicing with the correct certification and documentation at competitive rates and turn around times to meet expectation. Email or call us for a quote on; ricki@hazprevsafety.com - (+44) 7432 285189.',
+    'We have a dedicated team with experience managing projects within the renewable industry and understand how critical maintaining safety equipment to continue to progress on projects is. HAZPREV provide full servicing with the correct certification and documentation at competitive rates and turn around times to meet expectation. Email or call us for a quote on; sales@hazprevsafety.com - 01382 591400.',
     'We are qualified in certifying Working at Height Equipment (Harnesses, Lanyards, Sliders & Runners, Work Positioning and other forms WAH Equipment). Soon, we will be qualified to inspect a wide range of life jackets and transit suits as well as other forms of LSE.',
   ],
   processHeading: 'Process of getting PPE serviced',
   process: [
     {
       title: 'Contact Us',
-      body: 'Get in touch with us with the items you require to be serviced. Contact us by either email on: ricki@hazprevsafety.com or phone us on: (+44) 7432 285189.',
+      body: 'Get in touch with us with the items you require to be serviced. Contact us by either email on: sales@hazprevsafety.com or phone us on: 01382 591400.',
     },
     {
       title: 'Collection or Delivery',
@@ -210,7 +218,7 @@ export const shipping = {
   heading: 'Returns Policy',
   body: [
     'At HAZPREV Safety, we aim to provide a high-quality service and deliver products that are fault-free and undamaged.',
-    'If you need to return an item, please contact our team on (+44) 7432 285189 to arrange this.',
+    'If you need to return an item, please contact our team on 01382 591400 to arrange this.',
   ],
   points: [
     'Within 14 days of delivery: You’re entitled to a full refund or a replacement.',
@@ -264,7 +272,7 @@ export const kitBuilder = {
     nextHeading: 'What happens next:',
     next: 'Our team will review your selections and prepare a full quote including product costs and shipping to your site.',
     urgent: 'For urgent enquiries call us directly on',
-    urgentPhone: '+44 (0)7432 285189',
+    urgentPhone: '01382 591400',
   },
   promises: [
     'All HAZPREV compliance kits are delivered in branded HAZPREV bags, ready to deploy on site.',
@@ -283,6 +291,9 @@ export const kitBuilder = {
  *  case study: "Extingusihers" -> "Extinguishers"; "proffesional" -> "professional"; "Incase" -> "In case"
  *  rental PDF: "Traffic Safety Barries" -> "Traffic Safety Barriers"
  *  slogan:     "YOUR SAFETY, IS OUR PRIORITY" -> "Your safety is our priority" (comma removed)
+ * Brief-driven changes (Dec 2026): phone, email and address replaced by the brief's details;
+ *  "marine" dropped from the About intro and the industries list; the hire page sentence that
+ *  pointed to the rental price PDF removed (no public pricing).
  * Left exactly as written (client to decide): "Site Stationary Packages" (the body text spells it
  * "stationery"), "Our goal is develop personal relationships", "dependant on location".
  */

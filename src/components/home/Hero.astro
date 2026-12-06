@@ -1,153 +1,64 @@
 ---
+// Brief §4 Section 1 — Hilti-style hero: full width, dark overlay, orange eyebrow, H1, sub, two CTAs.
+// The brief asks for Aaron Vaughan's HAZPREV-branded PPE / wind turbine image; until that file
+// arrives the graded wind-farm film stands in (set `image` below to switch to a still).
 import Icon from '../site/Icon.astro';
-import { home, company, kitBuilder } from '../../data/site';
-import { products } from '../../lib/catalog';
-const doors = [
-  { n: '01', href: '/collections', title: 'Safety Products', meta: `${products.length} products` },
-  { n: '02', href: '/kit-builder', title: 'HAZPREV Kit Builder', meta: `Quote ${kitBuilder.quoteTime}` },
-  { n: '03', href: '/hire-and-service', title: 'Hire and Service', meta: 'Rental and Servicing' },
-];
+import { hero } from '../../data/brief';
+const image = ''; // e.g. '/media/hero-hazprev-ppe.jpg' once supplied
 ---
 
 <section class="hero on-dark" data-hero>
   <div class="hero__media" aria-hidden="true">
-    <video class="hero__video" muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" data-hero-video data-src-l="/media/hero-1080.mp4" data-src-s="/media/hero-720.mp4"></video>
+    {
+      image ? (
+        <img class="hero__img" src={image} alt="" width="1920" height="1080" fetchpriority="high" />
+      ) : (
+        <video class="hero__video" muted loop playsinline preload="metadata" poster="/media/hero-poster.jpg" data-hero-video data-src-l="/media/hero-1080.mp4" data-src-s="/media/hero-720.mp4" />
+      )
+    }
     <div class="hero__shade"></div>
   </div>
-
   <div class="wrap hero__in">
-    <div class="hero__copy">
-      <p class="tag hero__tag hero__l" style="--l:0">{home.slogan}</p>
-      <h1 class="h-hero hero__h hero__l" style="--l:1">{home.heading}</h1>
-      <p class="lede hero__sub hero__l" style="--l:2">{home.sub}</p>
-      <div class="hero__cta hero__l" style="--l:3">
-        <a class="btn" href="/collections">{home.shopCta} <span class="btn__ico"><Icon name="arrow" /></span></a>
-        <a class="btn btn--ghost" href="/kit-builder">Build My Kit <span class="btn__ico"><Icon name="arrow" /></span></a>
-      </div>
+    <p class="tag hero__l" style="--l:0">{hero.eyebrow}</p>
+    <h1 class="h-hero hero__h hero__l" style="--l:1">{hero.h1}</h1>
+    <p class="lede hero__sub hero__l" style="--l:2">{hero.sub}</p>
+    <div class="hero__cta hero__l" style="--l:3">
+      <a class="btn" href="/kit-builder"><Icon name="bolt" size={18} />{hero.primary}</a>
+      <a class="btn btn--ghost" href="/request-a-quote">{hero.secondary} <span class="btn__ico"><Icon name="arrow" /></span></a>
     </div>
-
-    <aside class="hero__plate hero__l" style="--l:4" aria-label={home.industriesHeading}>
-      <p class="label hero__plate-h">{home.industriesHeading}</p>
-      <ul class="hero__plate-list">
-        {home.industries.map((i) => <li>{i}</li>)}
-      </ul>
-    </aside>
-  </div>
-
-  <nav class="hero__doors hero__l" style="--l:5" aria-label="Start here">
-    <div class="wrap hero__doors-in">
-      {
-        doors.map((d) => (
-          <a class="door" href={d.href}>
-            <span class="label door__n">{d.n}</span>
-            <span class="door__t">{d.title}</span>
-            <span class="label door__m">{d.meta}</span>
-            <span class="door__a"><Icon name="arrow" size={18} /></span>
-          </a>
-        ))
-      }
-      <a class="door door--call" href={company.phoneHref}>
-        <span class="label door__n">Call</span>
-        <span class="door__t">{company.phoneLocal}</span>
-        <span class="label door__m">{company.hours}</span>
-        <span class="door__a"><Icon name="phone" size={18} /></span>
-      </a>
-    </div>
-  </nav>
-
-  <!-- First-visit intro: the logo's two pillars are windows onto the film, then open out. -->
-  <div class="intro" data-intro aria-hidden="true">
-    <svg class="intro__svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false">
-      <defs>
-        <mask id="intro-mask" maskUnits="userSpaceOnUse" x="-3000" y="-3000" width="7600" height="6900">
-          <rect x="-3000" y="-3000" width="7600" height="6900" fill="#fff"></rect>
-          <g transform="translate(573 262) scale(0.5)" fill="#000">
-            <path d="M140 290 237 207v221l-97 79z"></path>
-            <path d="M402 118 499 35v260l-97 35z"></path>
-            <path d="M402 440 499 392v220l-97 75z"></path>
-          </g>
-        </mask>
-      </defs>
-      <rect x="-3000" y="-3000" width="7600" height="6900" fill="#0b0d0e" mask="url(#intro-mask)"></rect>
-      <g transform="translate(573 262) scale(0.5)">
-        <path class="intro__swoosh" d="M140 550C290 408 520 290 768 275v17C570 312 330 440 140 685z" fill="#ff914d"></path>
-      </g>
-    </svg>
   </div>
 </section>
 
-<script is:inline>
-  // Decide before first paint whether the intro plays (first visit this session, motion allowed).
-  (function () {
-    try {
-      var ok = !sessionStorage.getItem('hz-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (ok) document.documentElement.classList.add('has-intro');
-    } catch (e) {}
-  })();
-</script>
-
 <script>
-  const root = document.documentElement;
   const hero = document.querySelector('[data-hero]');
   const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
-  const intro = document.querySelector<HTMLElement>('[data-intro]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (video) {
-    // Full-quality 1080p on desktop, a lighter 720p file on phones. Reduced motion keeps the poster.
-    if (!reduce) {
-      video.src = (innerWidth < 760 ? video.dataset.srcS : video.dataset.srcL) || '';
-      video.play().catch(() => {});
-      new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()), { threshold: 0.05 }).observe(video);
-    }
+  if (video && !reduce) {
+    video.src = (innerWidth < 760 ? video.dataset.srcS : video.dataset.srcL) || '';
+    video.play().catch(() => {});
+    new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()), { threshold: 0.05 }).observe(video);
   }
-
-  const ready = () => hero?.classList.add('is-ready');
-  if (intro && root.classList.contains('has-intro')) {
-    try {
-      sessionStorage.setItem('hz-intro', '1');
-    } catch {}
-    let done = false;
-    const finish = (fast: boolean) => {
-      if (done) return;
-      done = true;
-      intro.classList.add(fast ? 'is-skip' : 'is-done');
-      ready();
-      setTimeout(() => {
-        intro.remove();
-        root.classList.remove('has-intro');
-      }, fast ? 220 : 60);
-      events.forEach((ev) => removeEventListener(ev, skip));
-    };
-    const skip = () => finish(true);
-    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
-    events.forEach((ev) => addEventListener(ev, skip, { passive: true, once: true }));
-    requestAnimationFrame(() => intro.classList.add('is-play'));
-    setTimeout(ready, 1500); // headline arrives as the windows open
-    setTimeout(() => finish(false), 2350);
-  } else {
-    intro?.remove();
-    requestAnimationFrame(ready);
-  }
+  requestAnimationFrame(() => hero?.classList.add('is-ready'));
 </script>
 
 <style>
   .hero {
     position: relative;
-    min-height: 100svh;
+    min-height: min(78svh, 760px);
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
+    align-items: center;
     isolation: isolate;
     overflow: hidden;
+    background: var(--c-navy);
   }
   .hero__media {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--c-ink) url('/media/hero-poster.jpg') center/cover no-repeat;
+    background: var(--c-navy) url('/media/hero-poster.jpg') center/cover no-repeat;
   }
-  .hero__video {
+  .hero__video,
+  .hero__img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -156,252 +67,50 @@ const doors = [
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(180deg, rgba(11, 13, 14, 0.55) 0%, rgba(11, 13, 14, 0) 26%),
-      linear-gradient(0deg, rgba(11, 13, 14, 0.94) 0%, rgba(11, 13, 14, 0.62) 34%, rgba(11, 13, 14, 0.05) 70%),
-      linear-gradient(90deg, rgba(11, 13, 14, 0.5) 0%, rgba(11, 13, 14, 0) 55%);
+      linear-gradient(90deg, rgba(30, 40, 50, 0.92) 0%, rgba(30, 40, 50, 0.72) 42%, rgba(30, 40, 50, 0.2) 80%),
+      linear-gradient(0deg, rgba(26, 26, 26, 0.5) 0%, rgba(26, 26, 26, 0) 40%);
   }
   .hero__in {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 40px;
-    padding-top: calc(var(--header-h) + var(--util-h) + 40px);
-    padding-bottom: clamp(28px, 4.5vh, 56px);
-  }
-  .hero__tag {
-    color: var(--c-on-dark);
+    justify-items: start;
+    gap: 18px;
+    padding-block: clamp(56px, 8vw, 120px);
   }
   .hero__h {
-    margin-top: 20px;
-    max-width: 18ch;
+    max-width: 17ch;
   }
   .hero__sub {
-    margin-top: 20px;
-    max-width: 44ch;
+    max-width: 52ch;
     color: var(--c-on-dark-2);
   }
   .hero__cta {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 30px;
+    margin-top: 10px;
   }
-  .hero__plate {
-    width: 250px;
-    padding: 16px 18px 12px;
-    border: 1px solid var(--c-line-dark-strong);
-    border-radius: var(--r-1);
-    background: rgba(11, 13, 14, 0.55);
-  }
-  .hero__plate-h {
-    color: var(--c-orange);
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--c-line-dark);
-  }
-  .hero__plate-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 0;
-    font-size: 0.875rem;
-    font-weight: 500;
-    border-bottom: 1px solid var(--c-line-dark);
-  }
-  .hero__plate-list li:last-child {
-    border-bottom: 0;
-  }
-  .hero__plate-list li::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    background: var(--c-orange);
-    flex: none;
-  }
-
-  .hero__doors {
-    border-top: 1px solid var(--c-line-dark);
-    background: rgba(11, 13, 14, 0.72);
-  }
-  .hero__doors-in {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-inline: var(--gutter);
-  }
-  .door {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'n a' 't a' 'm a';
-    align-items: center;
-    column-gap: 14px;
-    row-gap: 3px;
-    padding: 18px 22px 18px 0;
-    transition: color var(--d-1) ease;
-  }
-  .door + .door {
-    padding-left: 22px;
-    border-left: 1px solid var(--c-line-dark);
-  }
-  .door__n {
-    grid-area: n;
-    color: var(--c-orange);
-  }
-  .door__t {
-    grid-area: t;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-variation-settings: 'wdth' 108;
-    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
-    letter-spacing: -0.015em;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .door__m {
-    grid-area: m;
-    color: var(--c-on-dark-3);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .door__a {
-    grid-area: a;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--c-line-dark-strong);
-    border-radius: var(--r-1);
-    transition:
-      background-color var(--d-1) ease,
-      color var(--d-1) ease,
-      border-color var(--d-1) ease;
-  }
-  .door:hover .door__a {
-    background: var(--c-orange);
-    border-color: var(--c-orange);
-    color: var(--c-ink);
-  }
-
-  /* entrance */
   :global(.js) .hero__l {
     opacity: 0;
-    transform: translate3d(0, 20px, 0);
+    transform: translate3d(0, 16px, 0);
   }
   :global(.js) .hero.is-ready .hero__l {
     opacity: 1;
     transform: none;
     transition:
-      opacity 0.8s var(--ease-out),
-      transform 0.8s var(--ease-out);
-    transition-delay: calc(var(--l) * 80ms);
-  }
-
-  /* intro */
-  .intro {
-    position: fixed;
-    inset: 0;
-    z-index: calc(var(--z-transition) + 1);
-    display: none;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  :global(.has-intro) .intro {
-    display: block;
-  }
-  :global(.has-intro) :global(.pt) {
-    display: none;
-  }
-  .intro__svg {
-    width: 100%;
-    height: 100%;
-    transform-origin: 50.8% 46%;
-    will-change: transform;
-  }
-  .intro__swoosh {
-    opacity: 0;
-    transform: translate3d(-90px, 40px, 0);
-  }
-  .intro.is-play .intro__swoosh {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.45s ease 0.15s,
-      transform 0.7s var(--ease-out) 0.15s;
-  }
-  .intro.is-play .intro__svg {
-    animation: intro-open 1.25s cubic-bezier(0.7, 0, 0.84, 0) 1.05s forwards;
-  }
-  .intro.is-play {
-    animation: intro-fade 0.3s ease 2.05s forwards;
-  }
-  .intro.is-skip {
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  }
-  @keyframes intro-open {
-    to {
-      transform: scale(34);
-    }
-  }
-  @keyframes intro-fade {
-    to {
-      opacity: 0;
-    }
-  }
-
-  @media (max-width: 1100px) {
-    .hero__plate {
-      display: none;
-    }
-    .hero__in {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .hero__doors-in {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .door:nth-child(3) {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .door:nth-child(n + 3) {
-      border-top: 1px solid var(--c-line-dark);
-    }
+      opacity 0.7s var(--ease-out),
+      transform 0.7s var(--ease-out);
+    transition-delay: calc(var(--l) * 70ms);
   }
   @media (max-width: 760px) {
-    .hero__in {
-      padding-top: calc(var(--header-h) + 28px);
+    .hero {
+      min-height: 0;
     }
+    .hero__shade {
+      background: linear-gradient(0deg, rgba(30, 40, 50, 0.95) 0%, rgba(30, 40, 50, 0.75) 60%, rgba(30, 40, 50, 0.55) 100%);
+    }
+    .hero__cta,
     .hero__cta .btn {
-      flex: 1 1 100%;
-    }
-    .door {
-      padding: 13px 12px 13px 0;
-      grid-template-areas: 'n n' 't a' 'm m';
-    }
-    .door + .door {
-      padding-left: 12px;
-    }
-    .door:nth-child(3) {
-      padding-left: 0;
-    }
-    .door {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'n' 't' 'm';
-    }
-    .door__a {
-      display: none;
-    }
-    .door__t {
-      font-size: 0.9375rem;
-      white-space: normal;
-    }
-    .door__m {
-      white-space: normal;
-    }
-    .intro__svg {
-      transform-origin: 51% 46%;
+      width: 100%;
     }
   }
 </style>

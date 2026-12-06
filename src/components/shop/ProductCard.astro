@@ -1,6 +1,8 @@
 ---
+// Product tile with no pricing (brief §5, §9): photo, category, name, compliance badges and an
+// "Add to Kit Builder" action. Multi-option products open the product page to pick the option.
 import Icon from '../site/Icon.astro';
-import { type Product, priceLabel, isQuoteOnly, img, srcset, shortTitle, collectionOf, specChips } from '../../lib/catalog';
+import { type Product, img, srcset, shortTitle, categoryLabel, complianceBadges } from '../../lib/catalog';
 interface Props {
   product: Product;
   eager?: boolean;
@@ -8,61 +10,44 @@ interface Props {
 }
 const { product: p, eager = false, sizes = '(min-width: 1200px) 23vw, (min-width: 760px) 31vw, 46vw' } = Astro.props;
 const first = p.images[0];
-const range = collectionOf(p);
-const single = p.variants.length === 1 && !isQuoteOnly(p) && p.variants[0].available;
-const chips = specChips(p);
+const single = p.variants.length === 1;
+const badges = complianceBadges(p);
+const label = categoryLabel(p);
 ---
 
-<article class="pc" data-product data-title={p.title.toLowerCase()} data-price={p.priceMin} data-buy>
+<article class="pc" data-product data-title={p.title.toLowerCase()} data-buy>
   <a class="pc__media" href={`/products/${p.handle}`} tabindex="-1" aria-hidden="true">
     {
       first ? (
-        <img
-          src={img(first.src, 480)}
-          srcset={srcset(first.src, [240, 360, 480, 720], first.w)}
-          sizes={sizes}
-          width={first.w}
-          height={first.h}
-          alt=""
-          loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-        />
+        <img src={img(first.src, 480)} srcset={srcset(first.src, [240, 360, 480, 720], first.w)} sizes={sizes} width={first.w} height={first.h} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
       ) : (
         <span class="pc__ph">
-          <Icon name={range?.handle || 'kit-rental'} size={44} />
-          <span class="label">Photo to follow</span>
+          <Icon name="shield" size={40} />
+          <span>Image on request</span>
         </span>
       )
     }
-    {chips.length > 0 && <span class="pc__chips">{chips.map((c) => <span class="chip">{c}</span>)}</span>}
   </a>
   <div class="pc__body">
-    {range && <p class="label pc__range">{range.navTitle}</p>}
+    <p class="pc__range">{label}</p>
     <h3 class="pc__title"><a href={`/products/${p.handle}`} title={p.title}>{shortTitle(p.title)}</a></h3>
+    {badges.length > 0 && <p class="pc__badges">{badges.map((b) => <span class="badge">{b}</span>)}</p>}
     <div class="pc__foot">
-      <p class="pc__price">{priceLabel(p)}</p>
       {
         single ? (
-          <button
-            class="pc__add"
-            type="button"
-            data-add
-            data-id={p.variants[0].id}
-            data-price={p.variants[0].price}
-            data-vtitle=""
-            data-handle={p.handle}
-            data-title={p.title}
-            data-image={first?.src || ''}
-            aria-label={`Add ${p.title} to cart`}
-          >
-            <Icon name="plus" size={18} />
+          <button class="pc__add" type="button" data-add-kit data-name={p.title} data-kit={label} data-handle={p.handle} data-image={first?.src || ''}>
+            <Icon name="bolt" size={15} />
+            <span class="pc__add-t">Add to Kit Builder</span>
+            <span class="pc__added">Added</span>
           </button>
         ) : (
-          <a class="pc__add" href={`/products/${p.handle}`} aria-label={`View ${p.title}`}>
-            <Icon name="arrow" size={18} />
+          <a class="pc__add" href={`/products/${p.handle}`}>
+            <Icon name="bolt" size={15} />
+            <span class="pc__add-t">Choose option</span>
           </a>
         )
       }
+      <a class="pc__quote" href={`/request-a-quote?product=${encodeURIComponent(p.title)}`} aria-label={`Request a quote for ${p.title}`}>Quote</a>
     </div>
   </div>
 </article>
@@ -79,10 +64,11 @@ const chips = specChips(p);
     min-width: 0;
     transition:
       border-color var(--d-1) ease,
-      transform var(--d-2) var(--ease-out);
+      box-shadow var(--d-2) ease;
   }
   .pc:hover {
-    border-color: var(--c-ink);
+    border-color: var(--c-line-strong);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
   }
   .pc__media {
     position: relative;
@@ -100,7 +86,7 @@ const chips = specChips(p);
     transition: transform var(--d-3) var(--ease-out);
   }
   .pc:hover .pc__media img {
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
   .pc__ph {
     position: absolute;
@@ -108,44 +94,36 @@ const chips = specChips(p);
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: 12px;
-    background:
-      linear-gradient(var(--c-paper), var(--c-paper)) padding-box,
-      repeating-linear-gradient(-45deg, transparent 0 14px, rgba(16, 19, 21, 0.035) 14px 15px);
-    background-blend-mode: multiply;
+    gap: 10px;
+    background: var(--c-paper);
     color: var(--c-text-3);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
   }
-  .pc__chips {
-    position: absolute;
-    left: 10px;
-    top: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .pc__chips .chip {
-    height: 22px;
-    padding: 0 7px;
-    font-size: 0.625rem;
-    background: var(--c-white);
-    border-color: var(--c-line-strong);
+  .pc__ph :global(svg) {
+    color: var(--c-orange);
   }
   .pc__body {
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 6px;
+    gap: 7px;
     padding: 14px 14px 12px;
   }
   .pc__range {
-    color: var(--c-text-3);
-    font-size: 0.625rem;
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-orange-deep);
   }
   .pc__title {
+    font-family: var(--font-display);
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.3;
-    letter-spacing: -0.005em;
   }
   .pc__title a {
     display: -webkit-box;
@@ -158,55 +136,81 @@ const chips = specChips(p);
     position: absolute;
     inset: 0;
   }
+  .pc__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .pc__badges .badge {
+    height: 22px;
+    font-size: 0.625rem;
+    padding: 0 8px;
+  }
   .pc__foot {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    gap: 6px;
     margin-top: auto;
     padding-top: 8px;
   }
-  .pc__price {
-    font-family: var(--font-mono);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .pc__add {
+  .pc__add,
+  .pc__quote {
     position: relative;
     z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    background: var(--c-ink);
-    color: var(--c-orange);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
     border-radius: var(--r-1);
-    flex: none;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
     transition:
       background-color var(--d-1) ease,
       color var(--d-1) ease;
   }
-  .pc__add:hover {
+  .pc__add {
+    flex: 1;
+    padding: 0 10px;
     background: var(--c-orange);
     color: var(--c-ink);
   }
+  .pc__add:hover {
+    background: var(--c-orange-hot);
+  }
+  .pc__added {
+    display: none;
+  }
+  .pc__add:global(.is-added) .pc__add-t {
+    display: none;
+  }
+  .pc__add:global(.is-added) .pc__added {
+    display: inline;
+  }
+  .pc__quote {
+    padding: 0 12px;
+    border: 1px solid var(--c-ink);
+    color: var(--c-ink);
+  }
+  .pc__quote:hover {
+    background: var(--c-ink);
+    color: var(--c-white);
+  }
   @media (max-width: 520px) {
     .pc__body {
-      padding: 11px 10px 10px;
+      padding: 10px 9px 9px;
     }
     .pc__title {
-      font-size: 0.875rem;
-    }
-    .pc__price {
       font-size: 0.8125rem;
     }
-    .pc__add {
-      width: 34px;
-      height: 34px;
-    }
-    .pc__chips {
+    .pc__badges {
       display: none;
+    }
+    .pc__foot {
+      flex-direction: column;
+      align-items: stretch;
     }
   }
 </style>

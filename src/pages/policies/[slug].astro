@@ -11,7 +11,7 @@ const { p } = Astro.props as { p: { slug: string; title: string; h1: string; htm
 const all = Object.values(policies) as { slug: string; h1: string }[];
 ---
 
-<Base title={p.title}>
+<Base title={p.title} description={`${p.h1} for HAZPREV Safety Ltd (SC761470), Dundee.`}>
   <PageHero tag="Policies" title={p.h1} crumbs={[{ label: p.h1 }]} size="s" />
   <section class="section--s on-paper">
     <div class="wrap po">

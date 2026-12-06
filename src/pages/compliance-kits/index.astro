@@ -1,0 +1,41 @@
+---
+// Brief §6 — Compliance Kits page.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/site/PageHero.astro';
+import KitCard from '../../components/kit/KitCard.astro';
+import KitBuilderStrip from '../../components/kit/KitBuilderStrip.astro';
+import { kits, kitsPage } from '../../data/brief';
+---
+
+<Base
+  title="Compliance Kits – HAZPREV Safety"
+  description="Pre-built compliance kits for every sector and application: site compliance, vehicle and ADR, new starter PPE, ARC flash and FR workwear, data centre and electrical, and spill response. Quoted within two hours."
+>
+  <PageHero tag="Compliance Kits" title={kitsPage.title} lede={kitsPage.hero} image="/media/turbine-maintenance.jpg" crumbs={[{ label: kitsPage.title }]} />
+  <section class="section on-paper">
+    <div class="wrap">
+      <ul class="kg" data-reveal-group>
+        {kits.map((k) => <li data-reveal><KitCard kit={k} /></li>)}
+      </ul>
+    </div>
+  </section>
+  <KitBuilderStrip />
+</Base>
+
+<style>
+  .kg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 1000px) {
+    .kg {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .kg {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

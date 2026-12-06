@@ -1,60 +1,65 @@
 ---
+// Product page to the brief (§5, Hazchem layout on a white Hilti-style page): images left,
+// details right — name, brand, compliance badges, description, three stacked CTAs in place of a
+// price, datasheet line — then tabs, "Complete your compliance kit" and the engineering strip.
 import Base from '../../layouts/Base.astro';
-import EnquiryBand from '../../components/site/EnquiryBand.astro';
 import ProductCard from '../../components/shop/ProductCard.astro';
 import Icon from '../../components/site/Icon.astro';
-import { products, collectionOf, productsIn, gbp, priceLabel, isQuoteOnly, img, srcset, specChips } from '../../lib/catalog';
-import { company, shipping } from '../../data/site';
+import { products, collectionOf, productsInCategory, img, srcset, complianceBadges, productSeo, categoryLabel, briefCategoryOf, categoryOf } from '../../lib/catalog';
+import { productPage as t } from '../../data/brief';
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { handle: p.handle }, props: { p } }));
 }
 const { p } = Astro.props;
 const range = collectionOf(p);
-const quoteOnly = isQuoteOnly(p);
+const cat = briefCategoryOf(p);
+const label = categoryLabel(p);
+const crumbHref = categoryOf(p) === 'vehicle-safety-adr-kits' ? '/compliance-kits/vehicle-adr-compliance-kits' : cat?.href || range && `/collections/${range.handle}`;
 const multi = p.variants.length > 1;
 const first = p.variants.find((v) => v.available) || p.variants[0];
-const related = range
-  ? productsIn(range)
-      .filter((x) => x.handle !== p.handle)
-      .sort((a, b) => Number(b.images.length > 0) - Number(a.images.length > 0))
-      .slice(0, 4)
-  : [];
-const chips = specChips(p);
-const site = Astro.site!;
+const related = (range ? productsInCategory(range.handle) : products)
+  .filter((x) => x.handle !== p.handle)
+  .sort((a, b) => Number(b.images.length > 0) - Number(a.images.length > 0))
+  .slice(0, 4);
+const badges = complianceBadges(p);
+const seo = productSeo(p.handle); // the title and description Google already has for this page
+const quoteHref = `/request-a-quote?product=${encodeURIComponent(p.title)}`;
+const brand = p.vendor === 'HAZPREV' ? 'HAZPREV Safety' : p.vendor;
+const skus = p.variants.map((v) => v.sku).filter(Boolean);
+// Short description for the right column: whole sentences from the store's own description.
+const decode = (x: string) => x.replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/&ndash;/g, '–').replace(/&mdash;/g, '—');
+const plain = decode((p.html || '').replace(/<\/(p|li|h3|h4)>/g, '. ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/\.\s*\./g, '.').trim();
+const body = plain.toLowerCase().startsWith(p.title.toLowerCase()) ? plain.slice(p.title.length).replace(/^[\s.:–-]+/, '') : plain;
+const sentences = body.match(/[^.!?]+[.!?]+/g) || [body];
+let short = '';
+for (const sn of sentences) {
+  if ((short + sn).length > 320 && short) break;
+  short += sn;
+}
+short = short.trim();
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: p.title,
-  description: p.summary,
+  description: seo.desc || p.summary,
   image: p.images.map((i) => i.src),
   sku: first.sku || undefined,
-  brand: { '@type': 'Brand', name: p.vendor },
-  offers: quoteOnly
-    ? undefined
-    : {
-        '@type': 'AggregateOffer',
-        priceCurrency: 'GBP',
-        lowPrice: p.priceMin.toFixed(2),
-        highPrice: p.priceMax.toFixed(2),
-        offerCount: p.variants.length,
-        availability: p.variants.some((v) => v.available) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        url: new URL(`/products/${p.handle}`, site).href,
-      },
+  brand: { '@type': 'Brand', name: brand },
 };
 ---
 
-<Base title={`${p.title} – HAZPREV Safety`} description={p.summary || p.title} image={p.images[0] ? img(p.images[0].src, 1200) : undefined} schema={schema} header="solid">
-  <section class="pd on-paper">
+<Base title={seo.title || `${p.title} – HAZPREV Safety`} description={seo.desc || p.summary || p.title} image={p.images[0] ? img(p.images[0].src, 1200) : undefined} schema={schema}>
+  <section class="pd on-white">
     <div class="wrap">
-      <nav class="pd__crumbs label" aria-label="Breadcrumb">
+      <nav class="pd__crumbs" aria-label="Breadcrumb">
         <a href="/">Home</a><span aria-hidden="true">/</span>
         <a href="/collections">Safety Products</a>
-        {range && <><span aria-hidden="true">/</span><a href={`/collections/${range.handle}`}>{range.navTitle}</a></>}
+        {crumbHref && <><span aria-hidden="true">/</span><a href={crumbHref}>{label}</a></>}
       </nav>
 
       <div class="pd__grid">
-        <div class="pd__gallery" data-gallery>
+        <div class="pd__gallery">
           <div class="pd__main">
             {
               p.images.length ? (
@@ -69,16 +74,18 @@ const schema = {
                   data-gallery-main
                 />
               ) : (
-                <span class="pd__ph"><Icon name={range?.handle || 'kit-rental'} size={72} /><span class="label">Photo to follow</span></span>
+                <span class="pd__ph">
+                  <Icon name="shield" size={64} />
+                  <span>Product image on request</span>
+                </span>
               )
             }
-            {chips.length > 0 && <span class="pd__chips">{chips.map((c) => <span class="chip">{c}</span>)}</span>}
           </div>
           {
             p.images.length > 1 && (
               <div class="pd__thumbs">
                 {p.images.map((im, i) => (
-                  <button type="button" class:list={['pd__thumb', i === 0 && 'is-on']} data-gallery-thumb data-src={img(im.src, 900)} data-srcset={srcset(im.src, [480, 720, 900, 1200, 1600], im.w)} aria-label={`Photo ${i + 1} of ${p.images.length}`}>
+                  <button type="button" class:list={['pd__thumb', i === 0 && 'is-on']} data-gallery-thumb data-src={img(im.src, 900)} data-srcset={srcset(im.src, [480, 720, 900, 1200, 1600], im.w)} aria-label={`Image ${i + 1} of ${p.images.length}`}>
                     <img src={img(im.src, 160)} alt="" width="160" height="160" loading="lazy" decoding="async" />
                   </button>
                 ))}
@@ -88,130 +95,173 @@ const schema = {
         </div>
 
         <div class="pd__buy" data-buy>
-          {range && <a class="tag pd__range" href={`/collections/${range.handle}`}>{range.navTitle}</a>}
           <h1 class="pd__h">{p.title}</h1>
-          <p class="pd__price" data-price-out>{multi && !quoteOnly ? gbp(first.price) : priceLabel(p)}</p>
-          <dl class="pd__meta">
-            {first.sku && <div><dt class="label">SKU</dt><dd data-sku-out>{first.sku}</dd></div>}
-            <div><dt class="label">Brand</dt><dd>{p.vendor}</dd></div>
-          </dl>
+          <p class="pd__brand">{brand}</p>
+          {badges.length > 0 && <p class="pd__badges">{badges.map((b) => <span class="badge">{b}</span>)}</p>}
+          {short && short.toLowerCase() !== p.title.toLowerCase() + '.' && <p class="pd__sum">{short}</p>}
 
           {
             multi && (
-              <fieldset class="pd__variants">
-                <legend class="label">Option</legend>
-                {p.variants.map((v) => (
-                  <label class="pd__variant">
-                    <input type="radio" name="variant" data-variant data-id={v.id} data-price={v.price} data-vtitle={v.title} data-sku={v.sku} checked={v.id === first.id} disabled={!v.available} />
-                    <span class="pd__variant-t">{v.title}</span>
-                    <span class="pd__variant-p">{gbp(v.price)}</span>
-                  </label>
-                ))}
+              <fieldset class="pd__opts">
+                <legend>Option</legend>
+                <div class="pd__opt-list">
+                  {p.variants.map((v) => (
+                    <label class="pd__opt">
+                      <input type="radio" name="variant" data-variant data-vtitle={v.title} data-sku={v.sku} checked={v.id === first.id} />
+                      <span>{v.title.split(' - ')[0].split(' – ')[0]}</span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
             )
           }
 
-          {
-            quoteOnly ? (
-              <div class="pd__actions">
-                <a class="btn btn--full" href={`/contact?product=${encodeURIComponent(p.title)}`}>Contact Us <span class="btn__ico"><Icon name="arrow" /></span></a>
-              </div>
-            ) : (
-              <div class="pd__actions">
-                <span class="qty qty--l" data-qty>
-                  <button type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button>
-                  <input type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="Quantity" data-qty-input />
-                  <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
-                </span>
-                <button class="btn pd__add" type="button" data-add data-id={first.id} data-price={first.price} data-vtitle={first.title} data-handle={p.handle} data-title={p.title} data-image={p.images[0]?.src || ''} disabled={!first.available}>
-                  {first.available ? 'Add to cart' : 'Sold out'} <span class="btn__ico"><Icon name="arrow" /></span>
-                </button>
-              </div>
-            )
-          }
+          <div class="pd__qty" data-qty>
+            <span class="pd__qty-l">Quantity</span>
+            <span class="qty qty--l">
+              <button type="button" data-qty-step="-1" aria-label="Decrease quantity">−</button>
+              <input type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="Quantity" data-qty-input />
+              <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+            </span>
+          </div>
 
-          <ul class="pd__assure">
-            <li><Icon name="check" size={17} />{shipping.points[0]}</li>
-            <li><Icon name="clock" size={17} />{company.hoursLabel}: {company.hours}</li>
-            <li><Icon name="phone" size={17} /><a href={company.phoneHref}>{company.phoneDisplay}</a></li>
-          </ul>
-          <a class="pd__kit" href="/kit-builder">
-            <span><span class="label">HAZPREV Kit Builder</span><span class="pd__kit-t">We'll help you build the right compliance kit for your sector.</span></span>
-            <Icon name="arrow" size={20} />
+          <div class="pd__ctas">
+            <button class="btn btn--full" type="button" data-add-kit data-name={p.title} data-kit={label} data-handle={p.handle} data-image={p.images[0]?.src || ''}>
+              <Icon name="bolt" size={18} />{t.ctaKit}
+            </button>
+            <a class="btn btn--outline btn--full" href={quoteHref}>{t.ctaQuote}</a>
+            <a class="btn btn--grey btn--full" href="/trade-account"><Icon name="lock" size={16} />{t.ctaTrade}</a>
+          </div>
+
+          <a class="pd__sheet" href={`${quoteHref}&datasheet=1`}>
+            <Icon name="doc" size={22} />
+            <span>
+              <strong>Product datasheet</strong>
+              <span>Required for your PPE register — request it with your quote</span>
+            </span>
           </a>
+          <dl class="pd__meta">
+            {first.sku && <div><dt>SKU</dt><dd data-sku-out>{first.sku}</dd></div>}
+            <div><dt>Category</dt><dd>{label}</dd></div>
+          </dl>
         </div>
       </div>
+    </div>
+  </section>
 
-      {
-        p.html && (
-          <div class="pd__desc">
-            <h2 class="label pd__desc-h">Description</h2>
-            <div class="prose" set:html={p.html} />
-          </div>
-        )
-      }
+  <section class="pd__tabs-wrap on-white">
+    <div class="wrap">
+      <div class="pd__tabs" role="tablist" aria-label="Product information">
+        <button role="tab" aria-selected="true" aria-controls="tab-desc" id="t-desc" data-tab>Description</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-brand" id="t-brand" data-tab tabindex="-1">Brand</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-docs" id="t-docs" data-tab tabindex="-1">Data Sheets &amp; Downloads</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-spec" id="t-spec" data-tab tabindex="-1">Technical Specifications</button>
+      </div>
+      <div class="pd__panel prose" role="tabpanel" id="tab-desc" aria-labelledby="t-desc" set:html={p.html || `<p>${p.title}</p>`} />
+      <div class="pd__panel" role="tabpanel" id="tab-brand" aria-labelledby="t-brand" hidden>
+        <p class="h-4">{brand}</p>
+        <p class="muted">Supplied by HAZPREV Safety{brand !== 'HAZPREV Safety' ? ` from ${brand}` : ''}.</p>
+      </div>
+      <div class="pd__panel" role="tabpanel" id="tab-docs" aria-labelledby="t-docs" hidden>
+        <p>{t.datasheet.replace('Download product datasheet', 'Product datasheet')}.</p>
+        <a class="btn btn--dark" href={`${quoteHref}&datasheet=1`}>Request the datasheet <span class="btn__ico"><Icon name="arrow" /></span></a>
+      </div>
+      <div class="pd__panel" role="tabpanel" id="tab-spec" aria-labelledby="t-spec" hidden>
+        <table class="pd__spec">
+          <tbody>
+            <tr><th scope="row">Product</th><td>{p.title}</td></tr>
+            <tr><th scope="row">Brand</th><td>{brand}</td></tr>
+            {skus.length > 0 && <tr><th scope="row">SKU</th><td>{skus.join(', ')}</td></tr>}
+            {multi && <tr><th scope="row">Options</th><td>{p.variants.map((v) => v.title).join(' · ')}</td></tr>}
+            {badges.length > 0 && <tr><th scope="row">Standards</th><td>{badges.join(' · ')}</td></tr>}
+            <tr><th scope="row">Category</th><td>{label}</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   {
     related.length > 0 && (
-      <section class="section--s on-white">
+      <section class="section--s on-paper">
         <div class="wrap">
-          <header class="pd__rel-h">
-            <h2 class="h-2">{range!.navTitle}</h2>
-            <a class="link-arrow" href={`/collections/${range!.handle}`}>Shop our range <Icon name="arrow" /></a>
-          </header>
+          <h2 class="h-2 pd__rel-h">{t.related}</h2>
           <div class="pd__rel">{related.map((r) => <ProductCard product={r} sizes="(min-width: 1100px) 23vw, 46vw" />)}</div>
         </div>
       </section>
     )
   }
-  <EnquiryBand />
+
+  <section class="section--s on-white">
+    <div class="wrap">
+      <div class="pd__consult">
+        <Icon name="wrench" size={28} />
+        <p>{t.consult}</p>
+        <a class="btn" href={`${quoteHref}&topic=consultation`}>Book a free consultation <span class="btn__ico"><Icon name="arrow" /></span></a>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <script>
-  // gallery thumbnails
   const main = document.querySelector<HTMLImageElement>('[data-gallery-main]');
   const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')];
-  thumbs.forEach((t) =>
-    t.addEventListener('click', () => {
+  thumbs.forEach((b) =>
+    b.addEventListener('click', () => {
       if (!main) return;
-      main.srcset = t.dataset.srcset || '';
-      main.src = t.dataset.src || '';
-      thumbs.forEach((x) => x.classList.toggle('is-on', x === t));
+      main.srcset = b.dataset.srcset || '';
+      main.src = b.dataset.src || '';
+      thumbs.forEach((x) => x.classList.toggle('is-on', x === b));
     }),
   );
-  // variant choice updates the price and SKU shown
-  const gbp = (n: number) => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.querySelectorAll<HTMLInputElement>('input[data-variant]').forEach((r) =>
     r.addEventListener('change', () => {
-      const price = document.querySelector('[data-price-out]');
       const sku = document.querySelector('[data-sku-out]');
-      if (price) price.textContent = gbp(Number(r.dataset.price));
       if (sku && r.dataset.sku) sku.textContent = r.dataset.sku;
     }),
   );
+  // tabs
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+  const select = (tab: HTMLButtonElement) => {
+    tabs.forEach((x) => {
+      const on = x === tab;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(x.getAttribute('aria-controls')!);
+      if (panel) panel.hidden = !on;
+    });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        select(next);
+        next.focus();
+      }
+    });
+  });
 </script>
 
 <style>
   .pd {
-    padding-top: calc(var(--header-h) + var(--util-h) + clamp(18px, 2.5vw, 36px));
-    padding-bottom: var(--section-s);
+    padding-block: clamp(18px, 2.4vw, 32px) var(--section-s);
   }
   .pd__crumbs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    color: var(--c-text-3);
-    margin-bottom: clamp(18px, 2.4vw, 32px);
+    font-size: 0.8125rem;
+    color: var(--c-text-2);
+    margin-bottom: clamp(18px, 2.4vw, 30px);
   }
   .pd__crumbs a:hover {
     color: var(--c-orange-deep);
   }
   .pd__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: clamp(24px, 4.5vw, 80px);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(24px, 4.5vw, 72px);
     align-items: start;
   }
   .pd__gallery {
@@ -240,19 +290,15 @@ const schema = {
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: 16px;
-    color: var(--c-text-3);
-    background: repeating-linear-gradient(-45deg, var(--c-paper) 0 14px, var(--c-paper-2) 14px 15px);
+    gap: 14px;
+    background: var(--c-paper);
+    color: var(--c-text-2);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.875rem;
   }
-  .pd__chips {
-    position: absolute;
-    left: 14px;
-    top: 14px;
-    display: flex;
-    gap: 6px;
-  }
-  .pd__chips .chip {
-    background: var(--c-white);
+  .pd__ph :global(svg) {
+    color: var(--c-orange);
   }
   .pd__thumbs {
     display: grid;
@@ -265,7 +311,6 @@ const schema = {
     border: 1px solid var(--c-line);
     border-radius: var(--r-1);
     overflow: hidden;
-    transition: border-color var(--d-1) ease;
   }
   .pd__thumb img {
     width: 100%;
@@ -275,172 +320,225 @@ const schema = {
   }
   .pd__thumb.is-on,
   .pd__thumb:hover {
-    border-color: var(--c-ink);
+    border-color: var(--c-orange);
+    box-shadow: inset 0 0 0 1px var(--c-orange);
   }
   .pd__buy {
     display: grid;
-    gap: 18px;
+    gap: 16px;
     align-content: start;
-  }
-  .pd__range {
-    color: var(--c-text-2);
-    justify-self: start;
   }
   .pd__h {
     font-family: var(--font-display);
     font-weight: 800;
-    font-variation-settings: 'wdth' 110;
-    font-size: clamp(1.5rem, 1rem + 1.5vw, 2.375rem);
-    line-height: 1.06;
-    letter-spacing: -0.024em;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
-  .pd__price {
+  .pd__brand {
     font-family: var(--font-display);
     font-weight: 800;
-    font-variation-settings: 'wdth' 112;
-    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
-    letter-spacing: -0.03em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7a7a7a;
+  }
+  .pd__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pd__sum {
+    color: var(--c-text-2);
+    line-height: 1.6;
+  }
+  .pd__opts {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .pd__opts legend {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    margin-bottom: 8px;
+  }
+  .pd__opt-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pd__opt {
+    position: relative;
+    cursor: pointer;
+  }
+  .pd__opt input {
+    position: absolute;
+    opacity: 0;
+  }
+  .pd__opt span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-1);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .pd__opt input:checked + span {
+    border-color: var(--c-ink);
+    box-shadow: inset 0 0 0 1px var(--c-ink);
+    background: var(--c-orange-tint);
+  }
+  .pd__opt input:focus-visible + span {
+    outline: 2px solid var(--c-orange);
+    outline-offset: 2px;
+  }
+  .pd__qty {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pd__qty-l {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+  }
+  .pd__ctas {
+    display: grid;
+    gap: 10px;
+  }
+  .pd__sheet {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid var(--c-line);
+    border-left: 4px solid var(--c-orange);
+    border-radius: var(--r-1);
+    transition: background-color var(--d-1) ease;
+  }
+  .pd__sheet:hover {
+    background: var(--c-orange-tint);
+  }
+  .pd__sheet :global(svg) {
+    color: var(--c-orange-deep);
+  }
+  .pd__sheet strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+  }
+  .pd__sheet span span {
+    font-size: 0.8125rem;
+    color: var(--c-text-2);
   }
   .pd__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 36px;
-    padding: 14px 0;
-    border-block: 1px solid var(--c-line-strong);
+    gap: 8px 32px;
     margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--c-line);
+    font-size: 0.8125rem;
   }
   .pd__meta div {
-    display: grid;
-    gap: 4px;
+    display: flex;
+    gap: 8px;
   }
   .pd__meta dt {
-    color: var(--c-text-3);
+    color: var(--c-text-2);
   }
   .pd__meta dd {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-weight: 600;
   }
-  .pd__variants {
-    border: 0;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 8px;
-    min-width: 0;
+  .pd__tabs-wrap {
+    padding-bottom: var(--section-s);
   }
-  .pd__variants legend {
-    color: var(--c-text-3);
-    margin-bottom: 8px;
-  }
-  .pd__variant {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 14px;
-    background: var(--c-white);
-    border: 1px solid var(--c-line);
-    border-radius: var(--r-1);
-    cursor: pointer;
-    font-size: 0.9375rem;
-    transition: border-color var(--d-1) ease;
-  }
-  .pd__variant:has(input:checked) {
-    border-color: var(--c-ink);
-    box-shadow: inset 0 0 0 1px var(--c-ink);
-  }
-  .pd__variant input {
-    accent-color: var(--c-ink);
-    width: 16px;
-    height: 16px;
-    margin: 0;
-  }
-  .pd__variant-p {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-  }
-  .pd__actions {
+  .pd__tabs {
     display: flex;
-    gap: 10px;
+    gap: 4px;
+    overflow-x: auto;
+    border-bottom: 2px solid var(--c-line);
+    scrollbar-width: none;
   }
-  .pd__add {
-    flex: 1;
-    min-height: 52px;
+  .pd__tabs::-webkit-scrollbar {
+    display: none;
   }
-  .pd__assure {
-    display: grid;
-    gap: 9px;
+  .pd__tabs button {
+    flex: none;
+    padding: 14px 18px;
+    margin-bottom: -2px;
+    border-bottom: 3px solid transparent;
+    font-family: var(--font-display);
+    font-weight: 700;
     font-size: 0.875rem;
     color: var(--c-text-2);
   }
-  .pd__assure li {
+  .pd__tabs button[aria-selected='true'] {
+    color: var(--c-text);
+    border-color: var(--c-orange);
+  }
+  .pd__panel {
+    padding-top: 24px;
+    max-width: 820px;
+  }
+  .pd__panel:not(.prose) {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
-    align-items: start;
+    gap: 14px;
+    justify-items: start;
   }
-  .pd__assure :global(svg) {
-    color: var(--c-orange-deep);
-    margin-top: 2px;
+  .pd__panel[hidden] {
+    display: none;
   }
-  .pd__assure a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .pd__kit {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 18px;
-    background: var(--c-ink);
-    color: var(--c-on-dark);
-    border-radius: var(--r-1);
-    transition: background-color var(--d-1) ease;
-  }
-  .pd__kit .label {
-    display: block;
-    color: var(--c-orange);
-    margin-bottom: 6px;
-  }
-  .pd__kit-t {
-    font-weight: 600;
+  .pd__spec th,
+  .pd__spec td {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--c-line);
+    text-align: left;
+    vertical-align: top;
     font-size: 0.9375rem;
-    line-height: 1.3;
   }
-  .pd__kit:hover {
-    background: var(--c-ink-4);
-  }
-  .pd__desc {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: clamp(24px, 4.5vw, 80px);
-    margin-top: clamp(40px, 6vw, 88px);
-    padding-top: 28px;
-    border-top: 1px solid var(--c-line-strong);
-  }
-  .pd__desc-h {
-    color: var(--c-text-3);
+  .pd__spec th {
+    width: 160px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
   }
   .pd__rel-h {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 28px;
+    margin-bottom: 20px;
   }
   .pd__rel {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
+  .pd__consult {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px 24px;
+    padding: 22px 24px;
+    border: 2px solid var(--c-orange);
+    border-radius: var(--r-1);
+    background: var(--c-orange-tint);
+  }
+  .pd__consult > :global(svg) {
+    color: var(--c-orange-deep);
+  }
+  .pd__consult p {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.45;
+  }
   @media (max-width: 1000px) {
-    .pd__grid,
-    .pd__desc {
+    .pd__grid {
       grid-template-columns: minmax(0, 1fr);
     }
     .pd__gallery {
@@ -450,18 +548,11 @@ const schema = {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
-  }
-  @media (max-width: 760px) {
-    .pd {
-      padding-top: calc(var(--header-h) + 16px);
+    .pd__consult {
+      grid-template-columns: minmax(0, 1fr);
     }
-  }
-  @media (max-width: 380px) {
-    .pd__actions {
-      flex-wrap: wrap;
-    }
-    .pd__add {
-      flex-basis: 100%;
+    .pd__consult > :global(svg) {
+      display: none;
     }
   }
 </style>

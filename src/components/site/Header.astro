@@ -1,82 +1,185 @@
 ---
+// Brief §3: utility bar + seven navigation items. Kit Builder (orange pill) and Trade Account
+// (dark button) are set apart from the five standard items. Mega-menus follow the brief's
+// references: Workwear & PPE in Diamond Industrial's five columns, Safety Products in Tiger
+// Supplies' left-column-with-flyout, Compliance Kits and Sectors as simple dropdowns.
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { company } from '../../data/site';
-import { liveCollections, products } from '../../lib/catalog';
+import { utility, kits, sectors, workwear, categories, regs } from '../../data/brief';
+import { productsInCategory, withPhotos, shortTitle, kbItems, kbSection } from '../../lib/catalog';
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const nav = [
-  { href: '/kit-builder', label: 'Kit Builder' },
-  { href: '/hire-and-service', label: 'Hire and Service' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
-];
-const isShop = path.startsWith('/collections') || path.startsWith('/products');
-const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const on = (...prefixes: string[]) => (prefixes.some((p) => path === p || path.startsWith(p + '/')) ? 'page' : undefined);
+
+// Safety Products flyout: per category, a short list of what is in it
+const catPanels = categories.map((c) => {
+  let links: { label: string; href: string }[] = [];
+  if (c.collection) {
+    links = withPhotos(productsInCategory(c.collection))
+      .slice(0, 7)
+      .map((p) => ({ label: shortTitle(p.title), href: `/products/${p.handle}` }));
+    if (links.length < 4 && c.kbSections) links = kbSection(c.kbSections[0]).groups.flatMap((g) => g.rows).slice(0, 7).map((r) => ({ label: r.name, href: c.href }));
+  } else {
+    const col = workwear.columns.flatMap((x) => x.subs);
+    const subIds = c.id === 'head-face' ? ['head', 'eye-face'] : c.id === 'hand' ? ['chemical-gloves', 'cut-gloves', 'heat-gloves', 'general-gloves'] : ['eye-face', 'ear'];
+    links = subIds.map((id) => col.find((s) => s.id === id)!).map((s) => ({ label: s.title, href: `/workwear-ppe#${s.id}` }));
+  }
+  return { ...c, links };
+});
 ---
 
-<header class="hd" data-header>
-  <div class="hd__util">
-    <div class="wrap hd__util-in">
-      <span class="hd__util-item"><Icon name="clock" size={14} />{company.hoursLabel}: {company.hours}</span>
-      <span class="hd__util-right">
-        <a class="hd__util-item" href={company.emailHref}><Icon name="mail" size={14} />{company.email}</a>
-        <a class="hd__util-item" href={company.phoneHref}><Icon name="phone" size={14} />{company.phoneDisplay}</a>
-      </span>
+<div class="util" data-util>
+  <div class="wrap util__in">
+    <p class="util__left">{utility.left}</p>
+    <div class="util__right">
+      <a class="util__item" href={company.phoneHref}><Icon name="phone" size={14} /><span>{company.phoneDisplay}</span></a>
+      <a class="util__item util__mail" href={company.emailHref}><Icon name="mail" size={14} /><span>{company.email}</span></a>
+      <a class="util__item util__trade" href="/trade-account"><Icon name="lock" size={14} /><span>Trade Login</span></a>
     </div>
   </div>
-  <div class="hd__bar">
-    <div class="wrap hd__bar-in">
-      <a class="hd__logo" href="/" aria-label="HAZPREV Safety — home"><Logo /></a>
+</div>
 
-      <nav class="hd__nav" aria-label="Main">
-        <div class="hd__mega-wrap" data-mega>
-          <a class="hd__link hd__link--mega" href="/collections" aria-current={isShop ? 'page' : undefined} aria-haspopup="true" aria-expanded="false" data-mega-trigger>
-            Safety Products
-            <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.500 3.500L8 1" fill="none" stroke="currentColor" stroke-width="1.500"></path></svg>
-          </a>
-          <div class="mega" data-mega-panel>
-            <div class="wrap mega__in">
-              <ul class="mega__list">
-                {
-                  liveCollections.map((c, i) => (
-                    <li>
-                      <a class="mega__item" href={`/collections/${c.handle}`}>
-                        <span class="mega__ico"><Icon name={c.handle} size={22} /></span>
-                        <span class="mega__name">{c.navTitle}</span>
-                        <span class="mega__count label">{c.products.length}</span>
-                      </a>
-                    </li>
-                  ))
-                }
-              </ul>
-              <div class="mega__side">
-                <a class="mega__all" href="/collections/all">
-                  <span class="label">All products</span>
-                  <span class="mega__all-n">{products.length}</span>
-                  <span class="link-arrow">Shop our range <Icon name="arrow" /></span>
-                </a>
-                <a class="mega__kit" href="/kit-builder">
-                  <span class="label">HAZPREV Kit Builder</span>
-                  <span class="mega__kit-t">We'll help you build the right compliance kit for your sector.</span>
-                  <span class="link-arrow">Build My Kit <Icon name="arrow" /></span>
-                </a>
-              </div>
+<header class="hd" data-header>
+  <div class="wrap hd__in">
+    <a class="hd__logo" href="/" aria-label="HAZPREV Safety — home"><Logo /></a>
+
+    <nav class="hd__nav" aria-label="Main">
+      <!-- Compliance Kits -->
+      <div class="mg" data-mega>
+        <a class="hd__link" href="/compliance-kits" aria-current={on('/compliance-kits')} aria-haspopup="true" aria-expanded="false" data-mega-trigger>Compliance Kits <Icon name="chevron" size={14} /></a>
+        <div class="mg__panel" data-mega-panel>
+          <div class="wrap mg__kits">
+            <ul class="mg__kitgrid">
+              {
+                kits.map((k) => (
+                  <li>
+                    <a class="mg__kit" href={`/compliance-kits/${k.slug}`}>
+                      <span class="mg__ico"><Icon name={k.icon} size={22} /></span>
+                      <span>
+                        <span class="mg__t">{k.title}</span>
+                        <span class="mg__s">{k.regs.map((r) => regs[r].short).join(' · ')}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <a class="mg__promo" href="/kit-builder">
+              <span class="tag">HAZPREV Kit Builder</span>
+              <span class="mg__promo-t">Build your site-specific compliance kit online in minutes. Quoted within two hours.</span>
+              <span class="link-arrow">Build Your Compliance Kit <Icon name="arrow" /></span>
+            </a>
+          </div>
+          <div class="wrap mg__foot"><a class="link-arrow" href="/compliance-kits">All compliance kits <Icon name="arrow" /></a></div>
+        </div>
+      </div>
+
+      <!-- Workwear & PPE: five columns -->
+      <div class="mg" data-mega>
+        <a class="hd__link" href="/workwear-ppe" aria-current={on('/workwear-ppe')} aria-haspopup="true" aria-expanded="false" data-mega-trigger>Workwear &amp; PPE <Icon name="chevron" size={14} /></a>
+        <div class="mg__panel" data-mega-panel>
+          <div class="wrap mg__cols">
+            {
+              workwear.columns.map((col) => (
+                <div class="mg__col">
+                  <p class="mg__h">{col.title}</p>
+                  <ul>
+                    {col.subs.map((s) => (
+                      <li>
+                        <a href={`/workwear-ppe#${s.id}`}>{s.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a class="mg__all" href={`/workwear-ppe#${col.id}`}>(view all)</a>
+                </div>
+              ))
+            }
+            <div class="mg__col">
+              <p class="mg__h">Workwear &amp; PPE Brands</p>
+              <ul>{workwear.brands.map((b) => <li><span>{b}</span></li>)}</ul>
+              <a class="mg__all" href="/workwear-ppe#brands">(view all)</a>
             </div>
           </div>
         </div>
-        {nav.map((n) => <a class="hd__link" href={n.href} aria-current={cur(n.href)}>{n.label}</a>)}
-      </nav>
-
-      <div class="hd__tools">
-        <a class="hd__phone" href={company.phoneHref}><Icon name="phone" size={16} /><span>{company.phoneLocal}</span></a>
-        <button class="hd__tool" type="button" data-search-open aria-label="Search products"><Icon name="search" size={20} /></button>
-        <button class="hd__tool hd__cart" type="button" data-cart-open aria-label="Open cart">
-          <Icon name="cart" size={20} /><span class="hd__cart-n" data-cart-count hidden>0</span>
-        </button>
-        <button class="hd__tool hd__burger" type="button" data-menu-open aria-label="Open menu" aria-expanded="false"><Icon name="menu" size={22} /></button>
       </div>
+
+      <!-- Safety Products: left column + flyout -->
+      <div class="mg" data-mega>
+        <a class="hd__link" href="/collections" aria-current={on('/collections', '/products')} aria-haspopup="true" aria-expanded="false" data-mega-trigger>Safety Products <Icon name="chevron" size={14} /></a>
+        <div class="mg__panel" data-mega-panel>
+          <div class="wrap mg__fly" data-fly>
+            <ul class="mg__cats">
+              {
+                catPanels.map((c, i) => (
+                  <li>
+                    <a class:list={['mg__cat', i === 0 && 'is-on']} href={c.href} data-fly-cat={c.id}>
+                      <Icon name={c.icon} size={18} />
+                      <span>{c.title}</span>
+                      <Icon name="arrow" size={14} />
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+            <div class="mg__panes">
+              {
+                catPanels.map((c, i) => (
+                  <div class="mg__pane" data-fly-pane={c.id} hidden={i !== 0}>
+                    <div class="mg__pane-head">
+                      <p class="mg__h">{c.title}</p>
+                      {(c.brands.length > 0 || c.note) && <p class="mg__brands">{[...c.brands, ...(c.note ? [c.note] : [])].join(' · ')}</p>}
+                    </div>
+                    <ul class="mg__pane-list">
+                      {c.links.map((l) => (
+                        <li>
+                          <a href={l.href}>{l.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                    <a class="link-arrow" href={c.href}>
+                      View {c.title} <Icon name="arrow" />
+                    </a>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sectors -->
+      <div class="mg" data-mega>
+        <a class="hd__link" href="/sectors" aria-current={on('/sectors')} aria-haspopup="true" aria-expanded="false" data-mega-trigger>Sectors <Icon name="chevron" size={14} /></a>
+        <div class="mg__panel" data-mega-panel>
+          <div class="wrap">
+            <ul class="mg__sectors">
+              {
+                sectors.map((s) => (
+                  <li>
+                    <a class="mg__sector" href={`/sectors/${s.slug}`}>
+                      <img src={s.image} alt="" width="320" height="180" loading="lazy" decoding="async" />
+                      <span>{s.name}</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <a class="hd__link" href="/equipment-hire" aria-current={on('/equipment-hire')}>Equipment Hire</a>
+    </nav>
+
+    <div class="hd__tools">
+      <button class="hd__tool" type="button" data-search-open aria-label="Search"><Icon name="search" size={20} /></button>
+      <button class="hd__tool hd__kit" type="button" data-kit-open aria-label="Your compliance kit">
+        <Icon name="kit" size={21} /><span class="hd__kit-n" data-kit-count hidden>0</span>
+      </button>
+      <a class="hd__pill" href="/kit-builder" aria-current={on('/kit-builder')}><Icon name="bolt" size={16} />Kit Builder</a>
+      <a class="hd__trade" href="/trade-account" aria-current={on('/trade-account')}><Icon name="lock" size={15} />Trade Account</a>
+      <button class="hd__tool hd__burger" type="button" data-menu-open aria-label="Open menu" aria-expanded="false"><Icon name="menu" size={24} /></button>
     </div>
   </div>
 </header>
@@ -84,102 +187,116 @@ const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'p
 <div class="mnav" data-menu aria-hidden="true" inert>
   <div class="mnav__top">
     <a href="/" aria-label="HAZPREV Safety — home"><Logo /></a>
-    <button class="hd__tool" type="button" data-menu-close aria-label="Close menu"><Icon name="close" size={22} /></button>
+    <button class="hd__tool" type="button" data-menu-close aria-label="Close menu"><Icon name="close" size={24} /></button>
   </div>
-  <nav class="mnav__nav" aria-label="Mobile">
-    <p class="label mnav__lab">Safety Products</p>
-    <ul class="mnav__ranges">
-      {
-        liveCollections.map((c) => (
-          <li>
-            <a href={`/collections/${c.handle}`}>
-              <Icon name={c.handle} size={20} /><span>{c.navTitle}</span><span class="label">{c.products.length}</span>
-            </a>
-          </li>
-        ))
-      }
-      <li><a href="/collections/all"><Icon name="arrow" size={20} /><span>All products</span><span class="label">{products.length}</span></a></li>
-    </ul>
-    <ul class="mnav__main">
-      {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-    </ul>
-  </nav>
+  <div class="mnav__body" data-lenis-prevent>
+    <a class="mnav__pill" href="/kit-builder"><Icon name="bolt" size={18} />Kit Builder</a>
+    <details class="mnav__grp">
+      <summary>Compliance Kits <Icon name="plus" size={18} /></summary>
+      <ul>
+        {kits.map((k) => <li><a href={`/compliance-kits/${k.slug}`}>{k.title}</a></li>)}
+        <li><a href="/compliance-kits">All compliance kits</a></li>
+      </ul>
+    </details>
+    <details class="mnav__grp">
+      <summary>Workwear &amp; PPE <Icon name="plus" size={18} /></summary>
+      <ul>
+        {workwear.columns.map((c) => <li><a href={`/workwear-ppe#${c.id}`}>{c.title}</a></li>)}
+        <li><a href="/workwear-ppe">All workwear &amp; PPE</a></li>
+      </ul>
+    </details>
+    <details class="mnav__grp">
+      <summary>Safety Products <Icon name="plus" size={18} /></summary>
+      <ul>
+        {categories.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
+        <li><a href="/collections">All safety products</a></li>
+      </ul>
+    </details>
+    <details class="mnav__grp">
+      <summary>Sectors <Icon name="plus" size={18} /></summary>
+      <ul>{sectors.map((s) => <li><a href={`/sectors/${s.slug}`}>{s.name}</a></li>)}</ul>
+    </details>
+    <a class="mnav__link" href="/equipment-hire">Equipment Hire</a>
+    <a class="mnav__trade" href="/trade-account"><Icon name="lock" size={18} />Trade Account</a>
+  </div>
   <div class="mnav__foot">
-    <a class="btn btn--full" href="/kit-builder">Build My Kit <span class="btn__ico"><Icon name="arrow" /></span></a>
     <a class="mnav__tel" href={company.phoneHref}><Icon name="phone" size={18} />{company.phoneDisplay}</a>
     <a class="mnav__tel" href={company.emailHref}><Icon name="mail" size={18} />{company.email}</a>
-    <p class="label muted">{company.hoursLabel}: {company.hours}</p>
   </div>
 </div>
 
+<script>
+  // Safety Products flyout: hovering or focusing a category shows its pane
+  document.querySelectorAll<HTMLElement>('[data-fly]').forEach((fly) => {
+    const cats = [...fly.querySelectorAll<HTMLElement>('[data-fly-cat]')];
+    const panes = [...fly.querySelectorAll<HTMLElement>('[data-fly-pane]')];
+    const show = (id: string) => {
+      cats.forEach((c) => c.classList.toggle('is-on', c.dataset.flyCat === id));
+      panes.forEach((p) => (p.hidden = p.dataset.flyPane !== id));
+    };
+    cats.forEach((c) => {
+      c.addEventListener('pointerenter', () => show(c.dataset.flyCat!));
+      c.addEventListener('focus', () => show(c.dataset.flyCat!));
+    });
+  });
+</script>
+
 <style>
-  .hd {
-    position: fixed;
-    inset: 0 0 auto 0;
-    z-index: var(--z-header);
-    color: var(--c-on-dark);
-    transition: transform var(--d-2) var(--ease-out);
-  }
-  .hd__util {
-    height: var(--util-h);
-    border-bottom: 1px solid var(--c-line-dark);
-    background: rgba(11, 13, 14, 0.5);
-    font-size: 0.75rem;
+  .util {
+    background: var(--c-ink-2);
     color: var(--c-on-dark-2);
+    font-size: 0.75rem;
+    border-bottom: 1px solid var(--c-line-dark);
   }
-  :global(.hd-solid) .hd__util {
-    background: var(--c-ink);
-  }
-  .hd__util-in {
-    height: 100%;
+  .util__in {
+    min-height: var(--util-h);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
   }
-  .hd__util-right {
-    display: flex;
-    gap: 26px;
+  .util__left {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: 0.01em;
   }
-  .hd__util-item {
+  .util__right {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .util__item {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     white-space: nowrap;
     transition: color var(--d-1) ease;
   }
-  a.hd__util-item:hover {
+  .util__item:hover {
+    color: var(--c-white);
+  }
+  .util__item :global(svg) {
     color: var(--c-orange);
   }
-  .hd__bar {
-    position: relative;
+  .util__trade {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--c-white);
+  }
+
+  .hd {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: var(--c-ink);
+    color: var(--c-on-dark);
+    border-bottom: 3px solid var(--c-orange);
+  }
+  .hd__in {
     height: var(--header-h);
-    background: linear-gradient(180deg, rgba(11, 13, 14, 0.62), rgba(11, 13, 14, 0));
-    transition: background-color var(--d-2) ease;
-  }
-  .hd__bar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(11, 13, 14, 0.96);
-    border-bottom: 1px solid var(--c-line-dark);
-    opacity: 0;
-    transition: opacity var(--d-2) ease;
-    z-index: -1;
-  }
-  :global(.is-scrolled) .hd__bar::after,
-  :global(.mega-open) .hd__bar::after,
-  :global(.hd-solid) .hd__bar::after {
-    opacity: 1;
-  }
-  :global(.is-scrolled) .hd {
-    transform: translate3d(0, calc(var(--util-h) * -1), 0);
-  }
-  .hd__bar-in {
-    height: 100%;
     display: flex;
     align-items: center;
-    gap: clamp(16px, 2.4vw, 44px);
+    gap: clamp(14px, 1.8vw, 32px);
   }
   .hd__logo {
     flex: none;
@@ -189,10 +306,10 @@ const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'p
     display: flex;
     align-items: stretch;
     height: 100%;
-    gap: clamp(14px, 1.9vw, 34px);
+    gap: clamp(10px, 1.4vw, 26px);
     margin-right: auto;
   }
-  .hd__mega-wrap {
+  .mg {
     display: flex;
     align-items: stretch;
   }
@@ -200,20 +317,28 @@ const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'p
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 0.9375rem;
-    font-weight: 500;
+    gap: 5px;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
     white-space: nowrap;
     color: var(--c-on-dark);
+  }
+  .hd__link :global(svg) {
+    opacity: 0.7;
+    transition: transform var(--d-2) var(--ease-out);
+  }
+  .hd__link[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
   }
   .hd__link::after {
     content: '';
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 20px;
-    height: 2px;
-    background: var(--c-orange);
+    bottom: -3px;
+    height: 3px;
+    background: var(--c-white);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--d-2) var(--ease-out);
@@ -226,31 +351,8 @@ const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'p
   .hd__tools {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex: none;
-  }
-  .hd__phone {
-    display: inline-flex;
-    align-items: center;
     gap: 8px;
-    height: 40px;
-    padding: 0 14px;
-    margin-right: 6px;
-    border: 1px solid var(--c-line-dark-strong);
-    border-radius: var(--r-1);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    transition:
-      background-color var(--d-1) ease,
-      color var(--d-1) ease,
-      border-color var(--d-1) ease;
-  }
-  .hd__phone:hover {
-    background: var(--c-orange);
-    border-color: var(--c-orange);
-    color: var(--c-ink);
+    flex: none;
   }
   .hd__tool {
     position: relative;
@@ -265,136 +367,275 @@ const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'p
   .hd__tool:hover {
     background: rgba(255, 255, 255, 0.1);
   }
-  .hd__cart-n {
+  .hd__kit-n {
     position: absolute;
     top: 3px;
     right: 1px;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
     display: grid;
     place-items: center;
     background: var(--c-orange);
     color: var(--c-ink);
     border-radius: 9px;
-    font-family: var(--font-mono);
+    font-family: var(--font-display);
     font-size: 0.625rem;
-    font-weight: 600;
+    font-weight: 800;
     line-height: 1;
+  }
+  .hd__pill,
+  .hd__trade {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 42px;
+    padding: 0 16px;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      background-color var(--d-1) ease,
+      border-color var(--d-1) ease;
+  }
+  .hd__pill {
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: var(--r-pill);
+    padding: 0 18px 0 14px;
+  }
+  .hd__pill:hover {
+    background: var(--c-orange-hot);
+  }
+  .hd__trade {
+    background: #000;
+    color: var(--c-white);
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+  }
+  .hd__trade:hover {
+    border-color: var(--c-white);
   }
   .hd__burger {
     display: none;
   }
 
-  /* mega */
-  .mega {
+  /* mega panels */
+  .mg__panel {
     position: absolute;
     left: 0;
     right: 0;
     top: 100%;
-    background: var(--c-ink-2);
-    border-bottom: 1px solid var(--c-line-dark);
+    margin-top: 3px;
+    background: var(--c-white);
+    color: var(--c-text);
+    box-shadow: 0 24px 40px rgba(0, 0, 0, 0.18);
+    border-top: 1px solid var(--c-line);
     opacity: 0;
     visibility: hidden;
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(0, -6px, 0);
     transition:
       opacity var(--d-2) ease,
       transform var(--d-2) var(--ease-out),
       visibility 0s linear var(--d-2);
   }
-  .hd__mega-wrap.is-open .mega {
+  .mg.is-open .mg__panel {
     opacity: 1;
     visibility: visible;
     transform: none;
     transition-delay: 0s;
   }
-  .mega__in {
-    display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 72px);
-    padding-block: 34px 40px;
-  }
-  .mega__list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-  }
-  .mega__item {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 14px;
-    padding: 15px 0;
-    border-bottom: 1px solid var(--c-line-dark);
-    transition: color var(--d-1) ease;
-  }
-  .mega__ico {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--c-line-dark-strong);
-    border-radius: var(--r-1);
-    color: var(--c-orange);
-    transition:
-      background-color var(--d-1) ease,
-      color var(--d-1) ease;
-  }
-  .mega__name {
+  .mg__h {
     font-family: var(--font-display);
     font-weight: 700;
-    font-variation-settings: 'wdth' 108;
-    font-size: 1.0625rem;
-    letter-spacing: -0.012em;
+    font-size: 0.9375rem;
+    margin-bottom: 12px;
   }
-  .mega__count {
-    color: var(--c-on-dark-3);
+  .mg__kits {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 28px 18px;
   }
-  .mega__item:hover .mega__ico {
-    background: var(--c-orange);
-    color: var(--c-ink);
-  }
-  .mega__side {
+  .mg__kitgrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: 6px 24px;
   }
-  .mega__all,
-  .mega__kit {
+  .mg__kit {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 12px;
+    border-radius: var(--r-1);
+    transition: background-color var(--d-1) ease;
+  }
+  .mg__kit:hover {
+    background: var(--c-orange-tint);
+  }
+  .mg__ico {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--c-ink);
+    color: var(--c-orange);
+    border-radius: var(--r-1);
+  }
+  .mg__t {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+  }
+  .mg__s {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--c-text-2);
+    margin-top: 2px;
+  }
+  .mg__promo {
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 20px;
+    background: var(--c-ink);
+    color: var(--c-on-dark);
     border-radius: var(--r-1);
-    min-height: 208px;
   }
-  .mega__all {
-    background: var(--c-ink-3);
+  .mg__promo .tag {
+    color: var(--c-orange);
   }
-  .mega__all-n {
+  .mg__promo-t {
     font-family: var(--font-display);
-    font-weight: 800;
-    font-variation-settings: 'wdth' 116;
-    font-size: 3.5rem;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
+    font-weight: 600;
+    line-height: 1.4;
   }
-  .mega__kit {
+  .mg__promo .link-arrow {
+    margin-top: auto;
+    color: var(--c-orange);
+  }
+  .mg__foot {
+    padding-bottom: 22px;
+  }
+  .mg__cols {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+    padding-block: 28px 26px;
+  }
+  .mg__col ul {
+    display: grid;
+    gap: 9px;
+    font-size: 0.875rem;
+  }
+  .mg__col a:hover {
+    color: var(--c-orange-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .mg__col span {
+    color: var(--c-text-2);
+  }
+  .mg__all {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 0.8125rem;
+    color: var(--c-text-2);
+  }
+  .mg__fly {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    min-height: 380px;
+    padding-inline: 0;
+  }
+  .mg__cats {
+    background: var(--c-paper);
+    padding: 12px 0;
+  }
+  .mg__cat {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 14px;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 22px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition:
+      background-color var(--d-1) ease,
+      color var(--d-1) ease;
+  }
+  .mg__cat :global(svg:last-child) {
+    opacity: 0;
+  }
+  .mg__cat.is-on {
     background: var(--c-orange);
     color: var(--c-ink);
   }
-  .mega__kit-t {
+  .mg__cat.is-on :global(svg:last-child) {
+    opacity: 1;
+  }
+  .mg__panes {
+    padding: 26px 36px;
+  }
+  .mg__pane {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  .mg__pane-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .mg__pane-head .mg__h {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+  .mg__brands {
+    font-size: 0.8125rem;
+    color: var(--c-text-2);
+  }
+  .mg__pane-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 32px;
+    font-size: 0.875rem;
+  }
+  .mg__pane-list a:hover {
+    color: var(--c-orange-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .mg__sectors {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    padding-block: 26px;
+  }
+  .mg__sector {
+    display: grid;
+    gap: 10px;
     font-family: var(--font-display);
     font-weight: 700;
-    font-variation-settings: 'wdth' 106;
-    font-size: 1.0625rem;
-    line-height: 1.2;
-    letter-spacing: -0.012em;
+    font-size: 0.875rem;
   }
-  .mega__all .link-arrow,
-  .mega__kit .link-arrow {
-    margin-top: auto;
-    align-self: flex-start;
+  .mg__sector img {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--r-1);
+    transition: opacity var(--d-1) ease;
+  }
+  .mg__sector:hover img {
+    opacity: 0.85;
+  }
+  .mg__sector:hover span {
+    color: var(--c-orange-deep);
   }
 
   /* mobile menu */
@@ -411,8 +652,6 @@ const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'p
     transition:
       transform var(--d-2) var(--ease-out),
       visibility 0s linear var(--d-2);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
   .mnav.is-open {
     transform: none;
@@ -425,89 +664,108 @@ const cur = (href: string) => (path === href || path.startsWith(href + '/') ? 'p
     justify-content: space-between;
     height: var(--header-h);
     padding-inline: var(--gutter);
-    border-bottom: 1px solid var(--c-line-dark);
+    border-bottom: 3px solid var(--c-orange);
     flex: none;
   }
-  .mnav__nav {
-    padding: 22px var(--gutter) 8px;
+  .mnav__body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px var(--gutter);
   }
-  .mnav__lab {
-    color: var(--c-on-dark-3);
-    margin-bottom: 6px;
-  }
-  .mnav__ranges a {
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
+  .mnav__pill {
+    display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--c-line-dark);
-    font-weight: 500;
-  }
-  .mnav__ranges a :global(svg) {
-    color: var(--c-orange);
-  }
-  .mnav__ranges .label {
-    color: var(--c-on-dark-3);
-  }
-  .mnav__main {
-    margin-top: 22px;
-  }
-  .mnav__main a {
-    display: block;
-    padding: 7px 0;
+    justify-content: center;
+    gap: 8px;
+    height: 50px;
+    margin-bottom: 10px;
+    background: var(--c-orange);
+    color: var(--c-ink);
+    border-radius: var(--r-pill);
     font-family: var(--font-display);
     font-weight: 800;
-    font-variation-settings: 'wdth' 112;
-    font-size: 1.625rem;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+  }
+  .mnav__grp summary,
+  .mnav__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--c-line-dark);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .mnav__grp summary::-webkit-details-marker {
+    display: none;
+  }
+  .mnav__grp[open] summary :global(svg) {
+    transform: rotate(45deg);
+  }
+  .mnav__grp ul {
+    padding: 8px 0 12px 12px;
+    display: grid;
+    gap: 2px;
+  }
+  .mnav__grp li a {
+    display: block;
+    padding: 8px 0;
+    color: var(--c-on-dark-2);
+  }
+  .mnav__trade {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 50px;
+    margin-top: 18px;
+    background: #000;
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+    font-family: var(--font-display);
+    font-weight: 700;
   }
   .mnav__foot {
-    margin-top: auto;
-    padding: 20px var(--gutter) 28px;
+    flex: none;
     display: grid;
-    gap: 14px;
+    gap: 10px;
+    padding: 16px var(--gutter) 24px;
+    border-top: 1px solid var(--c-line-dark);
   }
   .mnav__tel {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-family: var(--font-mono);
     font-size: 0.9375rem;
   }
+  .mnav__tel :global(svg) {
+    color: var(--c-orange);
+  }
 
-  @media (max-width: 1180px) {
-    .hd__nav {
+  @media (max-width: 1240px) {
+    .hd__nav,
+    .hd__trade,
+    .hd__pill {
       display: none;
     }
     .hd__burger {
       display: grid;
     }
-    .hd__bar-in {
+    .hd__in {
       justify-content: space-between;
     }
   }
   @media (max-width: 760px) {
-    .hd__util {
+    .util__left,
+    .util__mail {
       display: none;
     }
-    :global(.is-scrolled) .hd {
-      transform: none;
-    }
-    .hd__phone {
-      width: 42px;
-      padding: 0;
-      justify-content: center;
-      border: 0;
-      margin: 0;
-    }
-    .hd__phone span {
-      display: none;
-    }
-    .hd__phone :global(svg) {
-      width: 20px;
-      height: 20px;
+    .util__right {
+      width: 100%;
+      justify-content: space-between;
     }
     .hd__tools {
       gap: 0;

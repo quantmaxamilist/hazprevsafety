@@ -1,190 +1,215 @@
 ---
+// Brief §4 Section 8: dark footer, four columns (Compliance Kits · Safety Products · Sectors ·
+// Company); company column carries SC761470, VAT Registered and the BSIF badge.
+// Social links (LinkedIn, Instagram) are left out until HAZPREV sends the real profile URLs:
+// the brief lists the current ones as broken.
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { company } from '../../data/site';
-import { liveCollections } from '../../lib/catalog';
+import { kits, categories, sectors, footer } from '../../data/brief';
 const year = new Date().getFullYear();
 ---
 
 <footer class="ft on-dark">
-  <div class="stripe" aria-hidden="true"></div>
   <div class="wrap ft__top">
     <div class="ft__brand">
       <a href="/" aria-label="HAZPREV Safety — home"><Logo /></a>
       <p class="ft__goal">HAZPREV Safety goal is to ensure safety in the workplace across all industries</p>
+      <a class="btn ft__cta" href="/kit-builder"><Icon name="bolt" size={18} />Build Your Compliance Kit</a>
     </div>
-    <div class="ft__direct">
-      <p class="label ft__lab">Contact Us Directly</p>
+    <div class="ft__contact">
       <a class="ft__big" href={company.phoneHref}>{company.phoneDisplay}</a>
-      <a class="ft__big ft__big--mail" href={company.emailHref}>{company.email}</a>
-      <p class="ft__hours"><Icon name="clock" size={16} />{company.hoursLabel}: {company.hours}</p>
+      <a class="ft__mail" href={company.emailHref}>{company.email}</a>
+      <p class="ft__addr"><Icon name="pin" size={16} /><span>{company.address}</span></p>
     </div>
   </div>
 
   <div class="wrap ft__cols">
     <div>
-      <p class="label ft__lab">Safety Products</p>
+      <p class="ft__h">Compliance Kits</p>
       <ul class="ft__list">
-        {liveCollections.map((c) => <li><a href={`/collections/${c.handle}`}>{c.navTitle}</a></li>)}
-        <li><a href="/collections/all">All products</a></li>
+        {kits.map((k) => <li><a href={`/compliance-kits/${k.slug}`}>{k.title}</a></li>)}
       </ul>
     </div>
     <div>
-      <p class="label ft__lab">HAZPREV</p>
+      <p class="ft__h">Safety Products</p>
       <ul class="ft__list">
-        <li><a href="/kit-builder">HAZPREV Kit Builder</a></li>
-        <li><a href="/hire-and-service">Hire and Service</a></li>
-        <li><a href="/projects">Projects and Case Studies</a></li>
-        <li><a href="/site-stationary-packages">Site Stationary Packages</a></li>
+        {categories.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
+        <li><a href="/workwear-ppe">Workwear &amp; PPE</a></li>
       </ul>
     </div>
     <div>
-      <p class="label ft__lab">Information</p>
+      <p class="ft__h">Sectors</p>
       <ul class="ft__list">
-        <li><a href="/contact">Contact Us</a></li>
+        {sectors.map((s) => <li><a href={`/sectors/${s.slug}`}>{s.name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <p class="ft__h">Company</p>
+      <ul class="ft__list">
         <li><a href="/about">About us</a></li>
+        <li><a href="/equipment-hire">Equipment Hire</a></li>
+        <li><a href="/projects">Case studies</a></li>
+        <li><a href="/trade-account">Trade Account</a></li>
+        <li><a href="/contact">Contact Us</a></li>
         <li><a href="/shipping-and-returns">Shipping and Returns</a></li>
       </ul>
-    </div>
-    <div>
-      <p class="label ft__lab">Policies</p>
-      <ul class="ft__list">
-        <li><a href="/policies/contact-information">Contact information</a></li>
-        <li><a href="/policies/privacy-policy">Privacy policy</a></li>
-        <li><a href="/policies/terms-of-service">Terms of service</a></li>
-        <li><a href="/policies/refund-policy">Refund policy</a></li>
+      <ul class="ft__reg">
+        <li>Company No. {footer.companyLines[0]}</li>
+        <li>{footer.companyLines[1]}</li>
+        <li class="ft__bsif"><Icon name="shield" size={18} />{footer.companyLines[2]}</li>
       </ul>
     </div>
   </div>
 
-  <div class="ft__word" aria-hidden="true">
-    <span>HAZPREV</span>
-  </div>
-
-  <div class="wrap ft__base">
-    <p>© {year}, {company.name}</p>
-    <p class="ft__loc"><Icon name="pin" size={15} />{company.location}</p>
-    <p>Secure checkout by Shopify</p>
+  <div class="ft__base">
+    <div class="wrap ft__base-in">
+      <p>© {year} {company.name} Ltd</p>
+      <nav class="ft__pol" aria-label="Policies">
+        <a href="/policies/privacy-policy">Privacy policy</a>
+        <a href="/policies/terms-of-service">Terms of service</a>
+        <a href="/policies/refund-policy">Refund policy</a>
+        <a href="/policies/contact-information">Contact information</a>
+      </nav>
+    </div>
   </div>
 </footer>
 
 <style>
   .ft {
-    position: relative;
-    overflow: hidden;
+    background: var(--c-ink);
+    border-top: 4px solid var(--c-orange);
   }
   .ft__top {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(32px, 6vw, 96px);
-    padding-block: clamp(56px, 7vw, 104px) clamp(40px, 5vw, 72px);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 80px);
+    padding-block: clamp(44px, 5vw, 72px) clamp(32px, 4vw, 52px);
     border-bottom: 1px solid var(--c-line-dark);
   }
+  .ft__brand {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
   .ft__brand :global(.logo) {
-    font-size: 26px;
+    font-size: 24px;
   }
   .ft__goal {
-    margin-top: 28px;
-    max-width: 30ch;
+    max-width: 36ch;
     font-family: var(--font-display);
     font-weight: 600;
-    font-variation-settings: 'wdth' 104;
-    font-size: var(--fs-statement);
-    line-height: 1.2;
-    letter-spacing: -0.018em;
-    color: var(--c-on-dark);
+    font-size: 1.125rem;
+    line-height: 1.4;
   }
-  .ft__lab {
-    color: var(--c-on-dark-3);
-    margin-bottom: 16px;
-  }
-  .ft__direct {
+  .ft__contact {
     display: grid;
     align-content: start;
     justify-items: start;
+    gap: 8px;
   }
   .ft__big {
     font-family: var(--font-display);
     font-weight: 800;
-    font-variation-settings: 'wdth' 112;
-    font-size: clamp(1.625rem, 1rem + 2.4vw, 3.25rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    transition: color var(--d-1) ease;
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
   }
-  .ft__big--mail {
-    font-size: clamp(1.125rem, 0.8rem + 1.5vw, 2.125rem);
-    color: var(--c-on-dark-2);
-    margin-top: 6px;
-    overflow-wrap: anywhere;
-  }
-  .ft__big:hover {
+  .ft__mail {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
     color: var(--c-orange);
   }
-  .ft__hours {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: 22px;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+  .ft__big:hover,
+  .ft__mail:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .ft__addr {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.875rem;
     color: var(--c-on-dark-2);
+  }
+  .ft__addr :global(svg) {
+    color: var(--c-orange);
+    flex: none;
+    margin-top: 3px;
   }
   .ft__cols {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 32px clamp(20px, 4vw, 64px);
-    padding-block: clamp(40px, 5vw, 64px);
+    gap: 32px clamp(20px, 3vw, 48px);
+    padding-block: clamp(36px, 4vw, 56px);
+  }
+  .ft__h {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    margin-bottom: 14px;
+    color: var(--c-white);
   }
   .ft__list {
     display: grid;
-    gap: 10px;
+    gap: 9px;
   }
   .ft__list a {
     color: var(--c-on-dark-2);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     transition: color var(--d-1) ease;
   }
   .ft__list a:hover {
-    color: var(--c-on-dark);
+    color: var(--c-orange);
   }
-  .ft__word {
-    display: flex;
-    justify-content: center;
-    line-height: 0.74;
-    margin-bottom: -0.04em;
-    user-select: none;
-    pointer-events: none;
+  .ft__reg {
+    display: grid;
+    gap: 6px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--c-line-dark);
+    font-size: 0.8125rem;
+    color: var(--c-on-dark-3);
   }
-  .ft__word span {
-    font-family: var(--font-logo);
+  .ft__bsif {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--c-line-dark-strong);
+    border-radius: var(--r-1);
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(4rem, 19.6vw, 21rem);
-    letter-spacing: 0.06em;
-    margin-right: -0.06em;
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
-    white-space: nowrap;
+    color: var(--c-white);
+    justify-self: start;
+  }
+  .ft__bsif :global(svg) {
+    color: var(--c-orange);
   }
   .ft__base {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    padding-block: 20px 24px;
-    border-top: 1px solid var(--c-line-dark);
-    background: var(--c-ink);
-    font-family: var(--font-mono);
+    background: var(--c-ink-2);
     font-size: 0.75rem;
     color: var(--c-on-dark-3);
   }
-  .ft__loc {
-    display: inline-flex;
+  .ft__base-in {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 7px;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding-block: 16px;
   }
-  @media (max-width: 860px) {
+  .ft__pol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+  .ft__pol a:hover {
+    color: var(--c-white);
+  }
+  @media (max-width: 900px) {
     .ft__top {
       grid-template-columns: minmax(0, 1fr);
     }

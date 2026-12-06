@@ -1,4 +1,4 @@
-// Site-wide behaviour: smooth scroll, header, menus, reveals, page transitions, cursor.
+// Site-wide behaviour: smooth scroll, header, menus, reveals, page transitions, analytics.
 import Lenis from 'lenis';
 
 const root = document.documentElement;
@@ -29,37 +29,59 @@ export function lock(on) {
 if (import.meta.env.DEV) window.__hz = { lenis };
 window.__hzLock = lock;
 
+/* -------------------------------------------------------------------- analytics */
+// GA4 conversion events (brief §10). Base.astro loads gtag only when a Measurement ID is set.
+window.hzTrack = (name, params = {}) => {
+  try {
+    window.gtag?.('event', name, params);
+  } catch {}
+};
+
 /* ----------------------------------------------------------------------- header */
 const onScroll = () => root.classList.toggle('is-scrolled', window.scrollY > 24);
 onScroll();
 addEventListener('scroll', onScroll, { passive: true });
 
-const mega = $('[data-mega]');
-if (mega) {
+// Mega-menus: several triggers, one panel open at a time. Hover on desktop; on touch the first
+// tap opens a panel and the second follows the link.
+const megas = $$('[data-mega]');
+const closeAll = (except) =>
+  megas.forEach((m) => {
+    if (m === except) return;
+    m.classList.toggle('is-open', false);
+    $('[data-mega-trigger]', m)?.setAttribute('aria-expanded', 'false');
+  });
+megas.forEach((mega) => {
   const trigger = $('[data-mega-trigger]', mega);
   let t;
   const set = (open) => {
     clearTimeout(t);
+    if (open) closeAll(mega);
     mega.classList.toggle('is-open', open);
-    root.classList.toggle('mega-open', open);
     trigger.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('mega-open', megas.some((m) => m.classList.contains('is-open')));
   };
-  mega.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && set(true));
+  mega.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(t);
+    t = setTimeout(() => set(true), 60);
+  });
   mega.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') t = setTimeout(() => set(false), 140);
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(t);
+    t = setTimeout(() => set(false), 160);
   });
   mega.addEventListener('focusin', () => set(true));
   mega.addEventListener('focusout', (e) => !mega.contains(e.relatedTarget) && set(false));
-  // touch on a wide screen: first tap opens the panel, second tap follows the link
   trigger.addEventListener('click', (e) => {
     if (!fine && !mega.classList.contains('is-open')) {
       e.preventDefault();
       set(true);
     }
   });
-  addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
-  document.addEventListener('pointerdown', (e) => !mega.contains(e.target) && set(false));
-}
+});
+addEventListener('keydown', (e) => e.key === 'Escape' && closeAll());
+document.addEventListener('pointerdown', (e) => !e.target.closest?.('[data-mega]') && closeAll());
 
 /* ------------------------------------------------------------------ mobile menu */
 const menu = $('[data-menu]');
@@ -80,7 +102,7 @@ if (menu) {
   openBtn?.addEventListener('click', () => set(true));
   $('[data-menu-close]', menu)?.addEventListener('click', () => set(false));
   addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
-  matchMedia('(min-width: 1181px)').addEventListener('change', (e) => e.matches && set(false));
+  matchMedia('(min-width: 1241px)').addEventListener('change', (e) => e.matches && set(false));
 }
 
 /* ---------------------------------------------------------------------- reveals */
@@ -162,50 +184,6 @@ document.addEventListener('click', (e) => {
   pt.classList.add('is-out');
   setTimeout(() => (location.href = url.href), 300);
 });
-
-/* ----------------------------------------------------------------------- cursor */
-const cursor = $('[data-cursor]');
-if (cursor && fine && !reduce) {
-  const ring = $('.cursor__ring', cursor);
-  const dot = $('.cursor__dot', cursor);
-  let x = -100,
-    y = -100,
-    rx = -100,
-    ry = -100,
-    running = false,
-    idle;
-  const tick = () => {
-    rx += (x - rx) * 0.22;
-    ry += (y - ry) * 0.22;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    if (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) requestAnimationFrame(tick);
-    else running = false;
-  };
-  addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType !== 'mouse') return;
-      x = e.clientX;
-      y = e.clientY;
-      if (!cursor.classList.contains('is-on')) {
-        rx = x;
-        ry = y;
-        cursor.classList.add('is-on');
-      }
-      if (!running) {
-        running = true;
-        requestAnimationFrame(tick);
-      }
-      clearTimeout(idle);
-    },
-    { passive: true },
-  );
-  document.addEventListener('pointerover', (e) => {
-    cursor.classList.toggle('is-link', !!e.target.closest?.('a, button, [role="button"], label, summary, input, select, textarea, [data-cursor-link]'));
-  });
-  document.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
-}
 
 /* ------------------------------------------------------------------- count-ups */
 // The real number is always in the markup; the animation only runs on top of it.
